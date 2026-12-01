@@ -138,7 +138,7 @@
             Belajar Matematika Jadi Seru & Kompetitif!
           </h2>
           <p class="text-sm text-blue-100 leading-relaxed mb-6">
-            Platform kuis matematika interaktif <em>real-time</em> untuk siswa SD kelas 1 sampai 6. Siswa masuk cukup dengan Kode PIN 6 digit, sementara Guru memantau skor secara langsung.
+            Platform kuis matematika interaktif <em>real-time</em> untuk siswa SD kelas 1 sampai 6. Siswa masuk cukup dengan Kode PIN 6 digit sesuai kelasnya, sementara Guru memantau skor secara langsung.
           </p>
 
           <div class="space-y-3 text-xs sm:text-sm">
@@ -151,8 +151,8 @@
               <span>Kurikulum lengkap Kelas 1, 2, 3, 4, 5, hingga Kelas 6 SD</span>
             </div>
             <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-3 rounded-2xl border border-white/15">
-              <i data-lucide="file-up" class="w-5 h-5 text-purple-200 shrink-0"></i>
-              <span>Template paket soal & impor massal CSV ke Bank Soal</span>
+              <i data-lucide="shield-check" class="w-5 h-5 text-purple-200 shrink-0"></i>
+              <span>Kode PIN unik per kelas & pemisahan penuh dasbor Guru/Siswa</span>
             </div>
           </div>
         </div>
@@ -210,8 +210,11 @@
 
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kode PIN Room (Opsional — 6 Digit)</label>
-            <input type="text" id="student-pin" maxlength="6" pattern="[0-9]*" inputmode="numeric" placeholder="Ketik 6 digit PIN jika ada room aktif..."
+            <input type="text" id="student-pin" maxlength="6" pattern="[0-9]*" inputmode="numeric" placeholder="PIN Kelas 1 (awal 1xxxxx)"
               class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-base font-extrabold tracking-[0.25em] text-center uppercase transition" />
+            <p id="student-pin-hint" class="text-[11px] text-brand-600 font-semibold mt-1 text-center">
+              Kode PIN Kelas 1 SD selalu diawali angka <strong>1</strong> (1xxxxx)
+            </p>
           </div>
 
           <div>
@@ -317,7 +320,8 @@
               <i data-lucide="brain-circuit" class="w-4 h-4"></i>
               <span>Latihan Kelas 1–6</span>
             </button>
-            <button onclick="navigateTo('questions')" data-nav="questions" id="nav-questions" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition">
+            <!-- KHUSUS GURU: MENU BANK SOAL & TEMPLATE -->
+            <button onclick="navigateTo('questions')" data-nav="questions" id="nav-questions" class="nav-item hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition">
               <i data-lucide="book-open-check" class="w-4 h-4"></i>
               <span>Bank Soal & Template</span>
             </button>
@@ -366,7 +370,7 @@
             </button>
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input type="text" id="global-search" onkeyup="handleGlobalSearch(this.value)" placeholder="Cari room, materi kelas 1–6, atau soal..."
+              <input type="text" id="global-search" onkeyup="handleGlobalSearch(this.value)" placeholder="Cari room atau masukkan PIN 6 digit..."
                 class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100/80 border border-transparent focus:bg-white focus:border-brand-600 text-xs sm:text-sm outline-none transition" />
             </div>
           </div>
@@ -415,7 +419,7 @@
                   <i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-600"></i>
                   <span id="current-date-label">Tahun Ajaran Aktif</span>
                 </div>
-                <button id="btn-hero-create-room" onclick="openCreateRoomModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                <button id="btn-hero-create-room" onclick="openCreateRoomModal()" class="hidden px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
                   <i data-lucide="plus" class="w-4 h-4"></i>
                   <span>Buat Room</span>
                 </button>
@@ -434,7 +438,7 @@
                     <span id="kpi-rooms" class="text-2xl font-extrabold text-slate-900">0</span>
                     <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">Aktif</span>
                   </div>
-                  <p class="text-[11px] text-slate-400 mt-0.5">Kelas 1 – 6 SD</p>
+                  <p id="kpi-rooms-sub" class="text-[11px] text-slate-400 mt-0.5">Kelas 1 – 6 SD</p>
                 </div>
               </div>
 
@@ -443,12 +447,12 @@
                   <i data-lucide="check-circle-2" class="w-6 h-6"></i>
                 </div>
                 <div>
-                  <p class="text-xs font-semibold text-slate-500">Bank Soal Siap</p>
+                  <p class="text-xs font-semibold text-slate-500">Paket Soal Siap</p>
                   <div class="flex items-baseline gap-2 mt-0.5">
                     <span id="kpi-questions" class="text-2xl font-extrabold text-slate-900">0</span>
-                    <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">+Template</span>
+                    <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">Kurikulum</span>
                   </div>
-                  <p class="text-[11px] text-slate-400 mt-0.5">Kurikulum Nasional</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Siap Diujikan</p>
                 </div>
               </div>
 
@@ -492,7 +496,7 @@
               </div>
 
               <div class="lg:col-span-3 bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex flex-col justify-between">
-                <h3 class="font-bold text-sm text-slate-900 mb-2">Ringkasan Soal</h3>
+                <h3 class="font-bold text-sm text-slate-900 mb-2">Ringkasan Jenjang</h3>
                 <div class="relative w-40 h-40 mx-auto my-2">
                   <canvas id="donutOverviewChart"></canvas>
                   <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
@@ -628,8 +632,11 @@
             <div id="arena-browser-view" class="space-y-6">
               <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-soft">
                 <div>
-                  <h2 class="text-xl font-extrabold text-slate-900">Arena Pertandingan Multiplayer</h2>
-                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Masukkan Kode PIN 6-digit dari guru atau pilih room yang sedang terbuka di bawah.</p>
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-xl font-extrabold text-slate-900">Arena Pertandingan Multiplayer</h2>
+                    <span id="arena-grade-lock-badge" class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-600 text-xs font-extrabold">Semua Kelas</span>
+                  </div>
+                  <p id="arena-grade-lock-desc" class="text-xs sm:text-sm text-slate-500 mt-0.5">Masukkan Kode PIN 6-digit sesuai kelasmu atau pilih room di bawah.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
                   <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
@@ -639,7 +646,7 @@
                       Gabung
                     </button>
                   </div>
-                  <button id="btn-arena-create-room" onclick="openCreateRoomModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                  <button id="btn-arena-create-room" onclick="openCreateRoomModal()" class="hidden px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
                     <span>Buat Room Baru</span>
                   </button>
@@ -647,7 +654,7 @@
               </div>
 
               <div>
-                <h3 class="text-sm font-bold text-slate-700 mb-3">Daftar Room Tersedia (Real-Time)</h3>
+                <h3 id="arena-rooms-list-title" class="text-sm font-bold text-slate-700 mb-3">Daftar Room Tersedia (Real-Time)</h3>
                 <div id="arena-rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
               </div>
             </div>
@@ -866,14 +873,14 @@
           </section>
 
           <!-- =============================================================== -->
-          <!-- PAGE 4: QUESTION BANK CRUD + TEMPLATE PACKS + CSV BULK IMPORT   -->
+          <!-- PAGE 4: QUESTION BANK CRUD + TEMPLATE PACKS + CSV (TEACHER ONLY)-->
           <!-- =============================================================== -->
           <section id="page-questions" class="page-section hidden space-y-6 fade-in">
             <!-- Header & Teacher Actions -->
             <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <h2 class="text-xl font-extrabold text-slate-900">Bank Soal, Template & Impor Massal</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Gunakan paket template kurikulum siap pakai, impor dari file CSV, atau tambah soal manual.</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Kelola soal khusus Guru: gunakan paket template kurikulum, impor CSV, atau tambah manual.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2.5">
                 <select id="filter-question-grade" onchange="renderQuestionsTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none">
@@ -912,9 +919,7 @@
                 </button>
               </div>
 
-              <div id="template-packs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                <!-- Rendered by JS -->
-              </div>
+              <div id="template-packs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
             </div>
 
             <!-- Questions Table -->
@@ -1030,7 +1035,7 @@
   <!-- MODALS (Create Room, Add/Edit Question, Import CSV, Confirm, Config)  -->
   <!-- ===================================================================== -->
 
-  <!-- MODAL 1: CREATE MULTIPLAYER ROOM (WITH BANK SOAL SELECTOR) -->
+  <!-- MODAL 1: CREATE MULTIPLAYER ROOM -->
   <div id="create-room-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-5">
@@ -1049,12 +1054,12 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jenjang Kelas</label>
             <select id="room-grade-input" onchange="updateRoomBankPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none">
-              <option value="1">Kelas 1 SD</option>
-              <option value="2">Kelas 2 SD</option>
-              <option value="3">Kelas 3 SD</option>
-              <option value="4">Kelas 4 SD</option>
-              <option value="5">Kelas 5 SD</option>
-              <option value="6">Kelas 6 SD</option>
+              <option value="1">Kelas 1 SD (PIN: 1xxxxx)</option>
+              <option value="2">Kelas 2 SD (PIN: 2xxxxx)</option>
+              <option value="3">Kelas 3 SD (PIN: 3xxxxx)</option>
+              <option value="4">Kelas 4 SD (PIN: 4xxxxx)</option>
+              <option value="5">Kelas 5 SD (PIN: 5xxxxx)</option>
+              <option value="6">Kelas 6 SD (PIN: 6xxxxx)</option>
             </select>
           </div>
           <div>
@@ -1086,15 +1091,12 @@
           </div>
         </div>
 
-        <!-- Bank Soal Picker Panel inside Create Room Modal -->
         <div id="room-bank-picker-panel" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-slate-700">Pilih Soal dari Bank Soal (<span id="room-bank-available-count">0</span> tersedia)</span>
             <button type="button" onclick="toggleSelectAllBankQuestions()" class="text-[11px] font-bold text-brand-600 hover:underline">Pilih Semua</button>
           </div>
-          <div id="room-bank-checklist" class="max-h-40 overflow-y-auto space-y-1.5 pr-1 text-xs">
-            <!-- Checkboxes rendered dynamically -->
-          </div>
+          <div id="room-bank-checklist" class="max-h-40 overflow-y-auto space-y-1.5 pr-1 text-xs"></div>
         </div>
 
         <div class="pt-2 flex items-center justify-end gap-2">
@@ -1174,7 +1176,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2B: BULK IMPORT CSV / PASTE TEMPLATE MODAL -->
+  <!-- MODAL 2B: BULK IMPORT CSV -->
   <div id="import-questions-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-slate-100 fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
@@ -1188,7 +1190,6 @@
       </div>
 
       <div class="space-y-4">
-        <!-- Step 1: Download Template & Upload File -->
         <div class="p-4 rounded-2xl bg-brand-50/70 border border-brand-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p class="text-xs font-extrabold text-slate-900">1. Belum punya file template?</p>
@@ -1644,11 +1645,18 @@
     };
 
     window.navigateTo = function(pageId) {
+      // Proteksi Role: Siswa tidak boleh mengakses halaman Bank Soal
+      if (pageId === 'questions' && state.profile?.role !== 'teacher') {
+        showToast('Menu Bank Soal hanya tersedia untuk Guru.', 'warning');
+        return;
+      }
+
       document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(`page-${pageId}`);
       if (target) target.classList.remove('hidden');
 
       document.querySelectorAll('.nav-item').forEach(btn => {
+        if (btn.classList.contains('hidden')) return;
         if (btn.dataset.nav === pageId) {
           btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-brand-50 text-brand-600 transition';
         } else {
@@ -1685,6 +1693,14 @@
     // =========================================================================
     // 4. AUTHENTICATION HANDLERS
     // =========================================================================
+    document.getElementById('student-grade').addEventListener('change', (e) => {
+      const g = e.target.value;
+      const hint = document.getElementById('student-pin-hint');
+      const pinInput = document.getElementById('student-pin');
+      if (hint) hint.innerHTML = `Kode PIN Kelas ${g} SD selalu diawali angka <strong>${g}</strong> (${g}xxxxx)`;
+      if (pinInput) pinInput.placeholder = `PIN Kelas ${g} (awal ${g}xxxxx)`;
+    });
+
     window.handleStudentEntry = async function(e) {
       e.preventDefault();
       const name = document.getElementById('student-name').value.trim();
@@ -1692,6 +1708,10 @@
       const pin = document.getElementById('student-pin').value.trim();
 
       if (!name) return showToast('Silakan masukkan nama panggilanmu!', 'warning');
+
+      if (pin && pin.length === 6 && Number(pin[0]) !== grade) {
+        return showToast(`PIN ${pin} bukan untuk Kelas ${grade} SD! PIN Kelas ${grade} harus diawali angka ${grade}.`, 'error');
+      }
 
       try {
         const cred = await signInAnonymously(auth);
@@ -1711,7 +1731,7 @@
         await setDoc(userDocRef, profileData, { merge: true });
         state.profile = profileData;
 
-        showToast(`Selamat datang, ${name}!`, 'success');
+        showToast(`Selamat datang, ${name} (Kelas ${grade} SD)!`, 'success');
         if (pin && pin.length === 6) {
           setTimeout(() => joinRoom(pin), 400);
         }
@@ -1845,18 +1865,40 @@
       document.getElementById('dashboard-greeting').textContent = `Halo, ${p.name}! 👋`;
       document.getElementById('kpi-xp').textContent = p.totalScore || 0;
 
-      // Role-based UI Adjustments
-      document.getElementById('btn-hero-create-room').style.display = isTeacher ? 'inline-flex' : 'none';
-      document.getElementById('btn-arena-create-room').style.display = isTeacher ? 'inline-flex' : 'none';
-      document.getElementById('btn-add-question').style.display = isTeacher ? 'inline-flex' : 'none';
-      document.getElementById('btn-import-csv').style.display = isTeacher ? 'inline-flex' : 'none';
+      // STRICT ROLE VISIBILITY: Menu Bank Soal HANYA tampil untuk Guru
+      const navQuestionsBtn = document.getElementById('nav-questions');
+      if (isTeacher) {
+        navQuestionsBtn.classList.remove('hidden');
+        navQuestionsBtn.classList.add('flex');
+      } else {
+        navQuestionsBtn.classList.add('hidden');
+        navQuestionsBtn.classList.remove('flex');
+      }
+
+      document.getElementById('btn-hero-create-room').classList.toggle('hidden', !isTeacher);
+      document.getElementById('btn-hero-create-room').classList.toggle('inline-flex', isTeacher);
+      document.getElementById('btn-arena-create-room').classList.toggle('hidden', !isTeacher);
+      document.getElementById('btn-arena-create-room').classList.toggle('inline-flex', isTeacher);
       document.getElementById('sidebar-cta-label').textContent = isTeacher ? 'Buat Room Baru' : 'Gabung Arena PIN';
 
       if (!isTeacher && p.grade) {
         document.getElementById('practice-grade-select').value = String(p.grade);
+        document.getElementById('kpi-rooms-sub').textContent = `Khusus Kelas ${p.grade} SD`;
+        document.getElementById('arena-grade-lock-badge').textContent = `Khusus Kelas ${p.grade} SD (PIN: ${p.grade}xxxxx)`;
+        document.getElementById('arena-grade-lock-desc').textContent = `Akunmu terdaftar di Kelas ${p.grade} SD. Kamu hanya dapat bergabung ke room Kelas ${p.grade}.`;
+        document.getElementById('arena-rooms-list-title').textContent = `Daftar Room Aktif — Kelas ${p.grade} SD`;
+        document.getElementById('arena-pin-input').placeholder = `PIN ${p.grade}XXXXX`;
+      } else {
+        document.getElementById('kpi-rooms-sub').textContent = 'Kelas 1 – 6 SD';
+        document.getElementById('arena-grade-lock-badge').textContent = 'Semua Kelas (1–6)';
+        document.getElementById('arena-grade-lock-desc').textContent = 'Setiap jenjang kelas memiliki awalan PIN unik (Kelas 1: 1xxxxx s/d Kelas 6: 6xxxxx).';
+        document.getElementById('arena-rooms-list-title').textContent = 'Daftar Semua Room Tersedia (Kelas 1–6)';
       }
 
-      renderTemplatePacksGrid();
+      navigateTo('dashboard');
+      if (isTeacher) {
+        renderTemplatePacksGrid();
+      }
       initRealtimeListeners();
       renderDashboardCharts();
     }
@@ -1879,11 +1921,16 @@
         updateRoomsUI();
       }, (err) => console.warn('Firestore rooms listener error:', err));
 
-      const questionsQuery = query(collection(db, 'questions'), orderBy('createdAt', 'desc'));
-      onSnapshot(questionsQuery, (snapshot) => {
-        state.questions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        updateQuestionsUI();
-      }, (err) => console.warn('Firestore questions listener error:', err));
+      // Hanya guru yang memuat manajemen Bank Soal
+      if (state.profile?.role === 'teacher') {
+        const questionsQuery = query(collection(db, 'questions'), orderBy('createdAt', 'desc'));
+        onSnapshot(questionsQuery, (snapshot) => {
+          state.questions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          updateQuestionsUI();
+        }, (err) => console.warn('Firestore questions listener error:', err));
+      } else {
+        document.getElementById('kpi-questions').textContent = '30+';
+      }
 
       const usersQuery = query(collection(db, 'users'), orderBy('totalScore', 'desc'));
       onSnapshot(usersQuery, (snapshot) => {
@@ -1893,9 +1940,16 @@
     }
 
     function updateRoomsUI() {
-      const waitingRooms = state.rooms.filter(r => r.status === 'waiting');
-      const playingRooms = state.rooms.filter(r => r.status === 'playing');
-      const finishedRooms = state.rooms.filter(r => r.status === 'finished');
+      const isStudent = state.profile?.role === 'student';
+      const studentGrade = Number(state.profile?.grade || 1);
+
+      const visibleRooms = isStudent
+        ? state.rooms.filter(r => Number(r.grade) === studentGrade)
+        : state.rooms;
+
+      const waitingRooms = visibleRooms.filter(r => r.status === 'waiting');
+      const playingRooms = visibleRooms.filter(r => r.status === 'playing');
+      const finishedRooms = visibleRooms.filter(r => r.status === 'finished');
 
       document.getElementById('kpi-rooms').textContent = waitingRooms.length + playingRooms.length;
       document.getElementById('live-rooms-badge').textContent = `${waitingRooms.length + playingRooms.length} Live`;
@@ -1931,11 +1985,11 @@
             <span class="text-[11px] font-bold text-brand-600 shrink-0">Masuk →</span>
           </div>
         `).join('')
-        : `<p class="text-xs text-slate-400 text-center py-4">Belum ada jadwal room dibuat.</p>`;
+        : `<p class="text-xs text-slate-400 text-center py-4">Belum ada jadwal room untuk kelasmu.</p>`;
 
       const arenaGrid = document.getElementById('arena-rooms-grid');
-      arenaGrid.innerHTML = state.rooms.length
-        ? state.rooms.map(r => {
+      arenaGrid.innerHTML = visibleRooms.length
+        ? visibleRooms.map(r => {
             const statusBadge = r.status === 'waiting'
               ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[11px] font-bold">Lobi Terbuka</span>'
               : r.status === 'playing'
@@ -1962,13 +2016,13 @@
             `;
           }).join('')
         : `<div class="col-span-full bg-white p-10 rounded-2xl border border-slate-100 text-center">
-            <p class="text-sm font-bold text-slate-700">Belum ada Room Pertandingan</p>
-            <p class="text-xs text-slate-400 mt-1">Guru dapat membuat room baru atau siswa dapat bermain di menu Latihan Kelas 1–6.</p>
+            <p class="text-sm font-bold text-slate-700">Belum ada Room Pertandingan untuk ${isStudent ? `Kelas ${studentGrade} SD` : 'saat ini'}</p>
+            <p class="text-xs text-slate-400 mt-1">${isStudent ? `Tunggu guru membuat room berawalan PIN ${studentGrade}xxxxx atau berlatih di menu Latihan.` : 'Klik "Buat Room Baru" untuk memulai pertandingan.'}</p>
           </div>`;
 
       const reportsBody = document.getElementById('reports-rooms-tbody');
-      reportsBody.innerHTML = state.rooms.length
-        ? state.rooms.map(r => `
+      reportsBody.innerHTML = visibleRooms.length
+        ? visibleRooms.map(r => `
           <tr class="hover:bg-slate-50/70">
             <td class="py-3.5 px-5 font-extrabold text-brand-600">${r.roomCode}</td>
             <td class="py-3.5 px-5 font-bold text-slate-800">${r.title}</td>
@@ -2007,12 +2061,11 @@
     }
 
     // =========================================================================
-    // TEMPLATE PACKS & CSV BULK IMPORT LOGIC
+    // TEMPLATE PACKS & CSV BULK IMPORT LOGIC (TEACHER ONLY)
     // =========================================================================
     function renderTemplatePacksGrid() {
       const grid = document.getElementById('template-packs-grid');
-      if (!grid) return;
-      const isTeacher = state.profile?.role === 'teacher';
+      if (!grid || state.profile?.role !== 'teacher') return;
 
       grid.innerHTML = Object.entries(CURRICULUM_TEMPLATES).map(([grade, pack]) => `
         <div class="p-4 rounded-2xl border border-slate-100 bg-slate-50/70 hover:bg-white hover:border-brand-200 transition flex flex-col justify-between">
@@ -2028,12 +2081,10 @@
             <button type="button" onclick="previewTemplateToCSV(${grade})" class="text-[11px] font-bold text-slate-600 hover:text-brand-600">
               Lihat / Edit CSV
             </button>
-            ${isTeacher ? `
-              <button type="button" onclick="importTemplatePackToBank(${grade})" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold transition flex items-center gap-1">
-                <i data-lucide="plus-circle" class="w-3 h-3"></i>
-                <span>Impor Paket</span>
-              </button>
-            ` : `<span class="text-[10px] text-slate-400">Mode Siswa</span>`}
+            <button type="button" onclick="importTemplatePackToBank(${grade})" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold transition flex items-center gap-1">
+              <i data-lucide="plus-circle" class="w-3 h-3"></i>
+              <span>Impor Paket</span>
+            </button>
           </div>
         </div>
       `).join('');
@@ -2064,6 +2115,7 @@
     };
 
     window.previewTemplateToCSV = function(grade) {
+      if (state.profile?.role !== 'teacher') return;
       const pack = CURRICULUM_TEMPLATES[grade];
       if (!pack) return;
       const letters = ['A', 'B', 'C', 'D'];
@@ -2133,7 +2185,6 @@
 
       lines.forEach((line, idx) => {
         const cols = parseCSVLine(line);
-        // Skip header row if detected
         if (idx === 0 && isNaN(Number(cols[0]))) return;
         if (cols.length >= 8) {
           const grade = Math.min(6, Math.max(1, Number(cols[0]) || 1));
@@ -2204,8 +2255,8 @@
     }
 
     window.renderQuestionsTable = function() {
+      if (state.profile?.role !== 'teacher') return;
       const filterGrade = document.getElementById('filter-question-grade').value;
-      const isTeacher = state.profile?.role === 'teacher';
       const filtered = filterGrade === 'all'
         ? state.questions
         : state.questions.filter(q => String(q.grade) === filterGrade);
@@ -2231,14 +2282,12 @@
           <td class="py-3.5 px-5 font-bold text-slate-900">${q.questionText}</td>
           <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold text-xs">${q.options[q.correctIndex]}</span></td>
           <td class="py-3.5 px-5 text-right">
-            ${isTeacher ? `
-              <button onclick="openQuestionModal('${q.id}')" class="p-1.5 rounded-lg text-brand-600 hover:bg-blue-50 mr-1" title="Edit">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
-              </button>
-              <button onclick="confirmDeleteQuestion('${q.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Hapus">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            ` : '<span class="text-[11px] text-slate-400">Hanya Baca</span>'}
+            <button onclick="openQuestionModal('${q.id}')" class="p-1.5 rounded-lg text-brand-600 hover:bg-blue-50 mr-1" title="Edit">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button onclick="confirmDeleteQuestion('${q.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Hapus">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
           </td>
         </tr>
       `).join('');
@@ -2308,7 +2357,7 @@
     };
 
     // =========================================================================
-    // 8 & 9. MULTIPLAYER ROOM CREATION (WITH BANK SOAL IMPORTER)
+    // 8 & 9. MULTIPLAYER ROOM CREATION & CLASS-LOCKED ACCESS
     // =========================================================================
     window.openCreateRoomModal = function() {
       if (state.profile?.role !== 'teacher') {
@@ -2384,14 +2433,14 @@
         roomQuestions = shuffleArray(pickedFromBank).slice(0, count);
       }
 
-      // Fill remaining slots with Curriculum Template / Smart Generator if needed
       if (source !== 'bank' || roomQuestions.length === 0) {
         while (roomQuestions.length < count) {
           roomQuestions.push(generateCurriculumQuestion(grade));
         }
       }
 
-      const roomCode = String(Math.floor(100000 + Math.random() * 900000));
+      const random5Digits = String(Math.floor(10000 + Math.random() * 90000));
+      const roomCode = `${grade}${random5Digits}`;
       const roomPayload = {
         roomCode,
         title,
@@ -2408,7 +2457,7 @@
       try {
         await setDoc(doc(db, 'rooms', roomCode), roomPayload);
         closeModal('create-room-modal');
-        showToast(`Room berhasil dibuat dengan ${roomQuestions.length} soal! PIN: ${roomCode}`, 'success');
+        showToast(`Room Kelas ${grade} dibuat! PIN Khusus Kelas ${grade}: ${roomCode}`, 'success');
         joinRoom(roomCode);
       } catch (err) {
         console.error(err);
@@ -2432,12 +2481,24 @@
           return showToast(`Room dengan PIN ${roomCode} tidak ditemukan.`, 'error');
         }
 
+        const rData = roomSnap.data();
+
+        if (state.profile.role === 'student') {
+          const myGrade = Number(state.profile.grade || 1);
+          const roomGrade = Number(rData.grade);
+          if (myGrade !== roomGrade) {
+            return showToast(
+              `Akses Ditolak! Room PIN ${roomCode} khusus untuk Kelas ${roomGrade} SD, sedangkan kamu terdaftar di Kelas ${myGrade} SD.`,
+              'error'
+            );
+          }
+        }
+
         navigateTo('arena');
         document.getElementById('arena-browser-view').classList.add('hidden');
         document.getElementById('arena-active-room-view').classList.remove('hidden');
 
         state.activeRoomCode = roomCode;
-        const rData = roomSnap.data();
 
         if (state.profile.role === 'student') {
           const playerRef = doc(db, 'rooms', roomCode, 'players', state.user.uid);
@@ -2797,9 +2858,10 @@
     };
 
     // =========================================================================
-    // QUESTION BANK CRUD
+    // QUESTION BANK CRUD (TEACHER ONLY)
     // =========================================================================
     window.openQuestionModal = function(questionId = null) {
+      if (state.profile?.role !== 'teacher') return;
       document.getElementById('edit-question-id').value = questionId || '';
       if (questionId) {
         const q = state.questions.find(item => item.id === questionId);
@@ -2862,6 +2924,7 @@
     };
 
     window.confirmDeleteQuestion = function(id) {
+      if (state.profile?.role !== 'teacher') return;
       document.getElementById('confirm-modal-title').textContent = 'Hapus Soal dari Bank Soal?';
       document.getElementById('confirm-modal-desc').textContent = 'Soal yang dihapus tidak dapat dikembalikan.';
       const yesBtn = document.getElementById('confirm-modal-yes-btn');
