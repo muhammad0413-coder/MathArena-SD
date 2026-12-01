@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MathArena SD — Permainan Matematika Multiplayer Kelas 1–6</title>
+  <title>MathArena SD — Permainan Matematika Interaktif Multiplayer (Kelas 1–6)</title>
   
-  <!-- Google Fonts: Plus Jakarta Sans (Clean Modern SaaS Typography) -->
+  <!-- Google Fonts: Plus Jakarta Sans & Fredoka -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -18,6 +18,7 @@
         extend: {
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Fredoka"', '"Plus Jakarta Sans"', 'sans-serif'],
           },
           colors: {
             brand: {
@@ -30,8 +31,9 @@
             canvas: '#EEF2FF',
           },
           boxShadow: {
-            'soft': '0 10px 30px -5px rgba(15, 23, 42, 0.04)',
-            'shell': '0 24px 60px -12px rgba(37, 99, 235, 0.12)',
+            'soft': '0 10px 30px -5px rgba(15, 23, 42, 0.05)',
+            'shell': '0 24px 60px -12px rgba(37, 99, 235, 0.16)',
+            'pop': '0 6px 0 0 rgba(29, 78, 216, 0.25)',
           }
         }
       }
@@ -42,7 +44,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- 2. CSS STYLES (Design Tokens & Custom Styling) -->
   <style>
     :root {
       --bg-outer: #EEF2FF;
@@ -63,26 +64,67 @@
     }
 
     body {
-      background: radial-gradient(circle at top left, #E0E7FF 0%, #EEF2FF 45%, #F8FAFC 100%);
+      background: radial-gradient(circle at top left, #DBEAFE 0%, #EEF2FF 45%, #FEF3C7 100%);
       color: var(--text-primary);
       font-family: 'Plus Jakarta Sans', sans-serif;
       min-height: 100vh;
+      transition: background 0.5s ease;
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    /* TEMA KHUSUS SISWA: Ceria & Petualangan Matematika */
+    body.theme-student {
+      background-color: #E0F2FE;
+      background-image:
+        radial-gradient(at 10% 15%, rgba(56, 189, 248, 0.35) 0px, transparent 50%),
+        radial-gradient(at 88% 12%, rgba(251, 191, 36, 0.35) 0px, transparent 50%),
+        radial-gradient(at 82% 85%, rgba(167, 139, 250, 0.32) 0px, transparent 50%),
+        radial-gradient(at 15% 88%, rgba(52, 211, 153, 0.32) 0px, transparent 50%);
     }
-    ::-webkit-scrollbar-track {
-      background: transparent;
+
+    /* TEMA KHUSUS GURU: Profesional & Modern EdTech */
+    body.theme-teacher {
+      background-color: #EEF2FF;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.14) 0px, transparent 50%);
     }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 9999px;
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(6deg); }
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+    .float-math {
+      animation: floatSlow 4.5s ease-in-out infinite;
     }
+    .float-math-delay {
+      animation: floatSlow 5.5s ease-in-out 1.5s infinite;
+    }
+
+    .btn-kid-3d {
+      transition: all 0.15s ease;
+      box-shadow: 0 5px 0 #1D4ED8;
+    }
+    .btn-kid-3d:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #1D4ED8;
+    }
+    .btn-kid-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1D4ED8;
+    }
+
+    .option-card-kid {
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .option-card-kid:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.18);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
     .fade-in {
       animation: fadeIn 0.25s ease-out forwards;
@@ -107,7 +149,17 @@
     }
   </style>
 </head>
-<body class="antialiased selection:bg-brand-600 selection:text-white">
+<body class="antialiased selection:bg-brand-600 selection:text-white theme-student relative overflow-x-hidden">
+
+  <!-- DEKORASI LATAR BELAKANG SIMBOL MATEMATIKA MELAYANG -->
+  <div aria-hidden="true" class="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none opacity-40 no-print">
+    <span class="float-math absolute top-10 left-[6%] text-4xl sm:text-5xl font-display font-bold text-blue-400/50">+</span>
+    <span class="float-math-delay absolute top-24 right-[8%] text-4xl sm:text-5xl font-display font-bold text-amber-400/60">×</span>
+    <span class="float-math absolute bottom-16 left-[12%] text-4xl sm:text-5xl font-display font-bold text-emerald-400/50">÷</span>
+    <span class="float-math-delay absolute bottom-24 right-[14%] text-4xl sm:text-5xl font-display font-bold text-purple-400/50">∑</span>
+    <span class="float-math absolute top-1/2 left-[3%] text-3xl font-display font-bold text-rose-400/40">π</span>
+    <span class="float-math-delay absolute top-1/3 right-[4%] text-3xl font-display font-bold text-sky-400/50">123</span>
+  </div>
 
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
@@ -115,145 +167,157 @@
   <!-- ===================================================================== -->
   <!-- VIEW 1: LANDING & AUTHENTICATION SCREEN                               -->
   <!-- ===================================================================== -->
-  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
-    <div class="w-full max-w-5xl bg-white rounded-[28px] shadow-shell border border-slate-100 overflow-hidden grid grid-cols-1 lg:grid-cols-12 fade-in">
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative z-10">
+    <div class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-[32px] shadow-shell border-2 border-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 fade-in">
       
       <!-- Left Branding Panel -->
-      <div class="lg:col-span-5 bg-gradient-to-br from-brand-600 via-blue-600 to-indigo-700 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
-        <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10 blur-xl"></div>
-        <div class="absolute -left-12 -bottom-12 w-56 h-56 rounded-full bg-indigo-400/20 blur-xl"></div>
+      <div id="auth-brand-panel" class="lg:col-span-5 bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden transition-all duration-500">
+        <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-amber-300/25 blur-xl"></div>
+        <div class="absolute -left-10 -bottom-10 w-52 h-52 rounded-full bg-emerald-300/20 blur-xl"></div>
+        <div class="absolute right-6 bottom-24 text-6xl opacity-15 font-display font-bold rotate-12 select-none">1+2=3</div>
         
         <div class="relative z-10">
-          <div class="flex items-center gap-3 mb-8">
-            <div class="w-11 h-11 rounded-2xl bg-white text-brand-600 flex items-center justify-center shadow-lg font-extrabold text-xl">
+          <div class="flex items-center gap-3.5 mb-7">
+            <div class="w-12 h-12 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center shadow-lg font-display font-bold text-2xl rotate-3">
               ∑
             </div>
             <div>
-              <h1 class="text-xl font-extrabold tracking-tight">MathArena SD</h1>
-              <p class="text-xs text-blue-100 font-medium">Multiplayer Math Battle • Kelas 1–6</p>
+              <h1 class="text-2xl font-display font-bold tracking-tight">MathArena SD</h1>
+              <p id="auth-brand-subtitle" class="text-xs text-sky-100 font-semibold">Petualangan Matematika • Kelas 1–6</p>
             </div>
           </div>
 
-          <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight mb-4">
-            Belajar Matematika Jadi Seru & Kompetitif!
-          </h2>
-          <p class="text-sm text-blue-100 leading-relaxed mb-6">
-            Platform kuis matematika interaktif <em>real-time</em> untuk siswa SD kelas 1 sampai 6. Siswa masuk cukup dengan Kode PIN 6 digit sesuai kelasnya, sementara Guru memantau skor secara langsung.
-          </p>
+          <div id="auth-hero-copy">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-amber-200 text-xs font-bold mb-3">
+              🚀 Mode Bermain & Belajar
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-display font-bold leading-tight mb-3">
+              Ayo Jadi Juara Matematika di Kelasmu!
+            </h2>
+            <p class="text-sm text-blue-100 leading-relaxed mb-6">
+              Pilih karakter avatarmu, masukkan <strong>Kode PIN 6 Digit</strong> sesuai kelasmu dari Bapak/Ibu Guru, dan kumpulkan bintang XP!
+            </p>
+          </div>
 
-          <div class="space-y-3 text-xs sm:text-sm">
-            <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-3 rounded-2xl border border-white/15">
-              <i data-lucide="zap" class="w-5 h-5 text-amber-300 shrink-0"></i>
-              <span>Sinkronisasi skor langsung (<em>Real-Time</em>) antar perangkat</span>
+          <div class="space-y-2.5 text-xs sm:text-sm">
+            <div class="flex items-center gap-3 bg-white/15 backdrop-blur-sm px-4 py-3 rounded-2xl border border-white/20">
+              <span class="text-xl">⚡</span>
+              <span>Kuis seru <em>Real-Time</em> bersama teman sekelas</span>
             </div>
-            <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-3 rounded-2xl border border-white/15">
-              <i data-lucide="layers" class="w-5 h-5 text-emerald-300 shrink-0"></i>
-              <span>Kurikulum lengkap Kelas 1, 2, 3, 4, 5, hingga Kelas 6 SD</span>
+            <div class="flex items-center gap-3 bg-white/15 backdrop-blur-sm px-4 py-3 rounded-2xl border border-white/20">
+              <span class="text-xl">🏆</span>
+              <span>Kumpulkan skor kecepatan & naik ke Podium Juara</span>
             </div>
-            <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-3 rounded-2xl border border-white/15">
-              <i data-lucide="shield-check" class="w-5 h-5 text-purple-200 shrink-0"></i>
-              <span>Kode PIN unik per kelas & pemisahan penuh dasbor Guru/Siswa</span>
+            <div class="flex items-center gap-3 bg-white/15 backdrop-blur-sm px-4 py-3 rounded-2xl border border-white/20">
+              <span class="text-xl">🔒</span>
+              <span>PIN khusus per kelas (Kelas 1: 1xxxxx s/d Kelas 6: 6xxxxx)</span>
             </div>
           </div>
         </div>
 
-        <div class="relative z-10 mt-8 pt-6 border-t border-white/15 flex items-center justify-between text-xs text-blue-100">
-          <span id="firebase-status-badge" class="inline-flex items-center gap-1.5 font-medium">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Firebase: matharena-sd
+        <div class="relative z-10 mt-8 pt-5 border-t border-white/20 flex items-center justify-between text-xs text-blue-100">
+          <span id="firebase-status-badge" class="inline-flex items-center gap-1.5 font-semibold">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Server Siap: matharena-sd
           </span>
-          <button onclick="openModal('firebase-config-modal')" class="underline hover:text-white transition">
-            Ubah Config
+          <button onclick="openModal('firebase-config-modal')" class="underline hover:text-white transition font-semibold">
+            Config
           </button>
         </div>
       </div>
 
       <!-- Right Login Tabs Panel -->
-      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
-        <!-- Role Switcher Pills -->
-        <div class="flex p-1.5 bg-slate-100 rounded-2xl mb-7">
-          <button id="tab-btn-student" onclick="switchAuthTab('student')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-brand-600 shadow-sm flex items-center justify-center gap-2">
-            <i data-lucide="gamepad-2" class="w-4 h-4"></i>
-            Masuk Siswa (PIN / Latihan)
+      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center bg-white">
+        <div class="flex p-1.5 bg-slate-100 rounded-2xl mb-7 border border-slate-200/70">
+          <button id="tab-btn-student" onclick="switchAuthTab('student')" class="flex-1 py-3 px-4 rounded-xl text-sm font-extrabold transition bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md flex items-center justify-center gap-2">
+            <span class="text-base">🎮</span>
+            <span>Masuk Siswa</span>
           </button>
-          <button id="tab-btn-teacher" onclick="switchAuthTab('teacher')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2">
-            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
-            Masuk Guru / Host
+          <button id="tab-btn-teacher" onclick="switchAuthTab('teacher')" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold transition text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2">
+            <span class="text-base">👩‍🏫</span>
+            <span>Portal Guru / Host</span>
           </button>
         </div>
 
         <!-- TAB A: STUDENT LOGIN -->
         <form id="form-student-login" onsubmit="handleStudentEntry(event)" class="space-y-4">
-          <div>
-            <h3 class="text-xl font-extrabold text-slate-900">Halo, Juara Matematika! 👋</h3>
-            <p class="text-sm text-slate-500 mt-0.5">Masukkan Kode PIN dari gurumu untuk bertanding, atau kosongkan untuk latihan.</p>
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-2xl font-display font-bold text-slate-900">Halo, Sobat Juara! 👋</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Isi namamu, pilih kelas & avatar lucu, lalu siap bertanding!</p>
+            </div>
+            <span class="hidden sm:inline-flex text-3xl animate-bounce">🌟</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Panggilan</label>
+              <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">1. Nama Panggilanmu</label>
               <input type="text" id="student-name" required maxlength="20" placeholder="Contoh: Budi Santoso"
-                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-sm font-semibold transition" />
+                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 bg-sky-50/40 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 outline-none text-sm font-bold transition" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pilih Kelas</label>
-              <select id="student-grade" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-sm font-semibold transition">
-                <option value="1">Kelas 1 SD (Bilangan & Hitung Dasar)</option>
-                <option value="2">Kelas 2 SD (Hingga 100 & Kali Dasar)</option>
-                <option value="3">Kelas 3 SD (Kali, Bagi & Pecahan)</option>
-                <option value="4">Kelas 4 SD (KPK, FPB & Luas Bangun)</option>
-                <option value="5">Kelas 5 SD (Pecahan, Desimal & Volume)</option>
-                <option value="6">Kelas 6 SD (Bilangan Bulat & Lingkaran)</option>
+              <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">2. Pilih Kelasmu</label>
+              <select id="student-grade" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 bg-sky-50/40 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 outline-none text-sm font-bold transition">
+                <option value="1">Kelas 1 SD (PIN: 1xxxxx)</option>
+                <option value="2">Kelas 2 SD (PIN: 2xxxxx)</option>
+                <option value="3">Kelas 3 SD (PIN: 3xxxxx)</option>
+                <option value="4">Kelas 4 SD (PIN: 4xxxxx)</option>
+                <option value="5">Kelas 5 SD (PIN: 5xxxxx)</option>
+                <option value="6">Kelas 6 SD (PIN: 6xxxxx)</option>
               </select>
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kode PIN Room (Opsional — 6 Digit)</label>
-            <input type="text" id="student-pin" maxlength="6" pattern="[0-9]*" inputmode="numeric" placeholder="PIN Kelas 1 (awal 1xxxxx)"
-              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-base font-extrabold tracking-[0.25em] text-center uppercase transition" />
-            <p id="student-pin-hint" class="text-[11px] text-brand-600 font-semibold mt-1 text-center">
-              Kode PIN Kelas 1 SD selalu diawali angka <strong>1</strong> (1xxxxx)
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 border-2 border-amber-200/80">
+            <label class="block text-xs font-extrabold text-amber-800 uppercase tracking-wider mb-1.5 text-center">
+              3. Masukkan Kode PIN Room dari Guru (Opsional)
+            </label>
+            <input type="text" id="student-pin" maxlength="6" pattern="[0-9]*" inputmode="numeric" placeholder="1XXXXX"
+              class="w-full px-4 py-3 rounded-xl border-2 border-amber-300 bg-white focus:border-amber-500 focus:ring-4 focus:ring-amber-400/20 outline-none text-xl font-display font-bold tracking-[0.3em] text-center text-slate-900 uppercase transition" />
+            <p id="student-pin-hint" class="text-[11px] text-amber-800 font-bold mt-1.5 text-center">
+              💡 Kode PIN Kelas 1 SD selalu diawali angka <strong>1</strong> (1xxxxx). Kosongkan jika ingin latihan sendiri!
             </p>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pilih Avatar Karakter</label>
+            <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">4. Pilih Karakter Avatarmu</label>
             <div id="avatar-selector" class="grid grid-cols-6 gap-2"></div>
           </div>
 
-          <button type="submit" id="btn-student-submit" class="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2 mt-2">
-            <span>Masuk ke MathArena</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          <button type="submit" id="btn-student-submit" class="btn-kid-3d w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-display font-bold text-base tracking-wide flex items-center justify-center gap-2.5 mt-2">
+            <span>🚀 Mulai Petualangan Matematika!</span>
           </button>
         </form>
 
         <!-- TAB B: TEACHER LOGIN -->
         <div id="form-teacher-container" class="hidden space-y-4">
-          <div>
-            <h3 class="text-xl font-extrabold text-slate-900">Portal Guru & Pengelola Room</h3>
-            <p class="text-sm text-slate-500 mt-0.5">Masuk untuk membuat ruang tanding multiplayer, mengelola bank soal, dan mengunduh nilai.</p>
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-2xl font-display font-bold text-slate-900">Portal Guru & Host Kelas</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Kelola bank soal kurikulum, buat room tanding, dan pantau nilai siswa.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">Mode Pendidik</span>
           </div>
 
           <form id="form-teacher-login" onsubmit="handleTeacherEmailAuth(event)" class="space-y-3.5">
             <div>
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email Guru</label>
               <input type="email" id="teacher-email" required placeholder="guru@sekolah.sch.id"
-                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-sm font-medium transition" />
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 outline-none text-sm font-medium transition" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kata Sandi</label>
               <input type="password" id="teacher-password" required minlength="6" placeholder="Minimal 6 karakter"
-                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-sm font-medium transition" />
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 outline-none text-sm font-medium transition" />
             </div>
             <div class="flex items-center justify-between text-xs">
               <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
-                <input type="checkbox" id="teacher-is-register" class="rounded text-brand-600 focus:ring-brand-600">
+                <input type="checkbox" id="teacher-is-register" class="rounded text-indigo-600 focus:ring-indigo-600">
                 <span>Centang untuk <strong>Daftar Akun Guru Baru</strong></span>
               </label>
             </div>
-            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 transition">
-              Masuk / Daftar dengan Email
+            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition">
+              Masuk / Daftar ke Dasbor Guru
             </button>
           </form>
 
@@ -263,7 +327,7 @@
             <div class="flex-grow border-t border-slate-200"></div>
           </div>
 
-          <button type="button" onclick="handleTeacherGoogleAuth()" class="w-full py-3 px-6 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-2.5">
+          <button type="button" onclick="handleTeacherGoogleAuth()" class="w-full py-3 px-6 rounded-xl border-2 border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-2.5">
             <svg class="w-5 h-5" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
@@ -280,24 +344,23 @@
   <!-- ===================================================================== -->
   <!-- VIEW 2: MAIN APPLICATION SHELL                                        -->
   <!-- ===================================================================== -->
-  <div id="app-shell" class="hidden min-h-screen p-2 sm:p-4 lg:p-6">
-    <div class="max-w-[1440px] mx-auto bg-white rounded-[24px] shadow-shell border border-slate-200/70 min-h-[calc(100vh-3rem)] flex overflow-hidden relative">
+  <div id="app-shell" class="hidden min-h-screen p-2 sm:p-4 lg:p-6 relative z-10">
+    <div id="app-shell-frame" class="max-w-[1440px] mx-auto bg-white/95 backdrop-blur-md rounded-[28px] shadow-shell border-2 border-white min-h-[calc(100vh-3rem)] flex overflow-hidden relative">
 
       <!-- MOBILE SIDEBAR OVERLAY -->
       <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden"></div>
 
       <!-- LEFT SIDEBAR -->
-      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[260px] bg-white border-r border-slate-100 flex flex-col justify-between p-5 transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 no-print">
+      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[265px] bg-gradient-to-b from-white via-sky-50/40 to-blue-50/50 border-r border-slate-100 flex flex-col justify-between p-5 transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 no-print">
         <div>
-          <!-- Brand Header -->
-          <div class="flex items-center justify-between px-2 mb-8">
+          <div class="flex items-center justify-between px-2 mb-7">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-md shadow-brand-600/20">
+              <div id="sidebar-logo-box" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-600 text-white flex items-center justify-center font-display font-bold text-xl shadow-md">
                 ∑
               </div>
               <div>
-                <span class="font-extrabold text-lg text-slate-900 tracking-tight block leading-none">MathArena</span>
-                <span class="text-[11px] font-semibold text-slate-400">SD Kelas 1 – 6</span>
+                <span class="font-display font-bold text-lg text-slate-900 tracking-tight block leading-none">MathArena</span>
+                <span id="sidebar-role-badge" class="inline-block mt-1 px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 text-[10px] font-extrabold">Zona Siswa SD</span>
               </div>
             </div>
             <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
@@ -305,7 +368,6 @@
             </button>
           </div>
 
-          <!-- Navigation Links -->
           <nav class="space-y-1.5" id="sidebar-nav">
             <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-brand-50 text-brand-600 transition">
               <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
@@ -336,17 +398,16 @@
           </nav>
         </div>
 
-        <!-- Bottom Quick Action Card -->
         <div class="mt-6 space-y-3">
-          <div class="p-4 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-600 text-white relative overflow-hidden shadow-lg shadow-brand-600/20">
-            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center mb-3">
-              <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+          <div id="sidebar-promo-card" class="p-4 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white relative overflow-hidden shadow-lg">
+            <div class="w-9 h-9 rounded-xl bg-white/25 flex items-center justify-center mb-2.5 text-lg">
+              🏆
             </div>
-            <h4 class="font-bold text-sm leading-snug">Mulai Pertandingan</h4>
-            <p class="text-xs text-blue-100 mt-1 leading-relaxed">
-              Buat room PIN 6-digit atau gabung kuis cepat sekarang!
+            <h4 id="sidebar-promo-title" class="font-display font-bold text-sm leading-snug">Siap Bertanding?</h4>
+            <p id="sidebar-promo-desc" class="text-xs text-amber-50 mt-1 leading-relaxed">
+              Masukkan PIN kelasmu atau asah kemampuan berhitungmu!
             </p>
-            <button onclick="handleQuickArenaCTA()" class="mt-3.5 w-full py-2 px-3 rounded-xl bg-white text-brand-600 hover:bg-blue-50 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+            <button onclick="handleQuickArenaCTA()" class="mt-3.5 w-full py-2.5 px-3 rounded-xl bg-white text-slate-900 hover:bg-amber-50 font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
               <span id="sidebar-cta-label">Buka Arena</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </button>
@@ -360,10 +421,10 @@
       </aside>
 
       <!-- MAIN CONTENT AREA -->
-      <div class="flex-1 flex flex-col min-w-0 bg-slate-50/60">
+      <div class="flex-1 flex flex-col min-w-0 bg-slate-50/40">
         
         <!-- TOP HEADER BAR -->
-        <header class="h-18 bg-white border-b border-slate-100 px-4 sm:px-7 py-3.5 flex items-center justify-between gap-4 sticky top-0 z-20 no-print">
+        <header id="top-header-bar" class="h-18 bg-white/90 backdrop-blur-md border-b border-slate-100 px-4 sm:px-7 py-3.5 flex items-center justify-between gap-4 sticky top-0 z-20 no-print">
           <div class="flex items-center gap-3 flex-1 max-w-md">
             <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
               <i data-lucide="menu" class="w-5 h-5"></i>
@@ -376,23 +437,23 @@
           </div>
 
           <div class="flex items-center gap-3">
-            <button onclick="navigateTo('arena')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 text-brand-600 hover:bg-brand-100 text-xs font-bold transition">
+            <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-extrabold">
+              <span>⭐</span>
+              <span id="header-xp-pill">0 XP</span>
+            </div>
+
+            <button onclick="navigateTo('arena')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 text-white hover:bg-brand-700 text-xs font-bold shadow-xs transition">
               <i data-lucide="hash" class="w-3.5 h-3.5"></i>
               <span>Gabung PIN</span>
             </button>
 
-            <button onclick="showToast('Semua sistem Firebase terhubung & sinkron secara real-time.', 'info')" class="relative p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
-              <i data-lucide="bell" class="w-4 h-4"></i>
-              <span class="w-2 h-2 rounded-full bg-rose-500 absolute top-2 right-2"></span>
-            </button>
-
             <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
-              <div id="header-avatar" class="w-9 h-9 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-lg font-bold shadow-xs">
+              <div id="header-avatar" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-100 to-sky-100 border border-amber-200 flex items-center justify-center text-xl font-bold shadow-xs">
                 🦊
               </div>
               <div class="hidden md:block text-left">
                 <div id="header-user-name" class="text-xs font-extrabold text-slate-900 leading-tight">Pengguna</div>
-                <div id="header-user-role" class="text-[11px] font-medium text-slate-500">Siswa SD</div>
+                <div id="header-user-role" class="text-[11px] font-semibold text-slate-500">Siswa SD</div>
               </div>
             </div>
           </div>
@@ -405,80 +466,89 @@
           <!-- PAGE 1: DASHBOARD OVERVIEW                                      -->
           <!-- =============================================================== -->
           <section id="page-dashboard" class="page-section space-y-6 fade-in">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h2 id="dashboard-greeting" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                  Selamat datang kembali! 👋
-                </h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                  Pantau aktivitas pertandingan matematika interaktif Kelas 1 sampai 6 hari ini.
-                </p>
-              </div>
-              <div class="flex items-center gap-2.5">
-                <div class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 flex items-center gap-2 shadow-2xs">
-                  <i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-600"></i>
-                  <span id="current-date-label">Tahun Ajaran Aktif</span>
+            <div id="role-hero-banner" class="rounded-3xl p-6 sm:p-7 text-white bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 shadow-lg relative overflow-hidden">
+              <div class="absolute -right-8 -bottom-10 text-8xl opacity-15 font-display font-bold select-none">∑ × ÷</div>
+              <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span id="hero-role-chip" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold mb-2">
+                    🚀 Petualang Matematika
+                  </span>
+                  <h2 id="dashboard-greeting" class="text-2xl sm:text-3xl font-display font-bold tracking-tight">
+                    Selamat datang kembali! 👋
+                  </h2>
+                  <p id="dashboard-subtitle" class="text-xs sm:text-sm text-blue-100 mt-1 max-w-xl">
+                    Ayo tantang teman sekelasmu di Arena Multiplayer atau berlatih soal untuk mengumpulkan poin XP!
+                  </p>
                 </div>
-                <button id="btn-hero-create-room" onclick="openCreateRoomModal()" class="hidden px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
-                  <i data-lucide="plus" class="w-4 h-4"></i>
-                  <span>Buat Room</span>
-                </button>
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <div class="px-3.5 py-2.5 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 text-xs font-bold text-white flex items-center gap-2">
+                    <i data-lucide="calendar" class="w-4 h-4 text-amber-300"></i>
+                    <span id="current-date-label">Tahun Ajaran Aktif</span>
+                  </div>
+                  <button id="btn-hero-create-room" onclick="openCreateRoomModal()" class="hidden px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold shadow-md transition flex items-center gap-1.5">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Buat Room Kelas</span>
+                  </button>
+                  <button id="btn-hero-student-play" onclick="navigateTo('arena')" class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold shadow-md transition flex items-center gap-1.5">
+                    <span>🎮 Masuk Arena</span>
+                  </button>
+                </div>
               </div>
             </div>
 
             <!-- 4 KPI STAT CARDS -->
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-brand-600 flex items-center justify-center shrink-0">
+              <div class="bg-white p-5 rounded-2xl border-2 border-blue-50 shadow-soft flex items-center gap-4 hover:border-blue-200 transition">
+                <div class="w-13 h-13 p-3 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
                   <i data-lucide="gamepad-2" class="w-6 h-6"></i>
                 </div>
                 <div>
-                  <p class="text-xs font-semibold text-slate-500">Room Pertandingan</p>
+                  <p class="text-xs font-bold text-slate-500">Room Pertandingan</p>
                   <div class="flex items-baseline gap-2 mt-0.5">
-                    <span id="kpi-rooms" class="text-2xl font-extrabold text-slate-900">0</span>
-                    <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">Aktif</span>
+                    <span id="kpi-rooms" class="text-2xl font-display font-bold text-slate-900">0</span>
+                    <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Live</span>
                   </div>
                   <p id="kpi-rooms-sub" class="text-[11px] text-slate-400 mt-0.5">Kelas 1 – 6 SD</p>
                 </div>
               </div>
 
-              <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <div class="bg-white p-5 rounded-2xl border-2 border-emerald-50 shadow-soft flex items-center gap-4 hover:border-emerald-200 transition">
+                <div class="w-13 h-13 p-3 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
                   <i data-lucide="check-circle-2" class="w-6 h-6"></i>
                 </div>
                 <div>
-                  <p class="text-xs font-semibold text-slate-500">Paket Soal Siap</p>
+                  <p class="text-xs font-bold text-slate-500">Paket Soal Siap</p>
                   <div class="flex items-baseline gap-2 mt-0.5">
-                    <span id="kpi-questions" class="text-2xl font-extrabold text-slate-900">0</span>
-                    <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">Kurikulum</span>
+                    <span id="kpi-questions" class="text-2xl font-display font-bold text-slate-900">0</span>
+                    <span class="text-[11px] font-extrabold text-teal-700 bg-teal-100 px-2 py-0.5 rounded-full">Siap</span>
                   </div>
-                  <p class="text-[11px] text-slate-400 mt-0.5">Siap Diujikan</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Kurikulum SD</p>
                 </div>
               </div>
 
-              <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+              <div class="bg-white p-5 rounded-2xl border-2 border-amber-50 shadow-soft flex items-center gap-4 hover:border-amber-200 transition">
+                <div class="w-13 h-13 p-3 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm">
                   <i data-lucide="star" class="w-6 h-6"></i>
                 </div>
                 <div>
-                  <p class="text-xs font-semibold text-slate-500">Poin XP Kamu</p>
+                  <p class="text-xs font-bold text-slate-500">Bintang / Poin XP</p>
                   <div class="flex items-baseline gap-2 mt-0.5">
-                    <span id="kpi-xp" class="text-2xl font-extrabold text-slate-900">0</span>
-                    <span class="text-[11px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-md">XP</span>
+                    <span id="kpi-xp" class="text-2xl font-display font-bold text-slate-900">0</span>
+                    <span class="text-[11px] font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">XP</span>
                   </div>
                   <p class="text-[11px] text-slate-400 mt-0.5">Akumulasi skor</p>
                 </div>
               </div>
 
-              <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+              <div class="bg-white p-5 rounded-2xl border-2 border-purple-50 shadow-soft flex items-center gap-4 hover:border-purple-200 transition">
+                <div class="w-13 h-13 p-3 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
                   <i data-lucide="users" class="w-6 h-6"></i>
                 </div>
                 <div>
-                  <p class="text-xs font-semibold text-slate-500">Siswa Terdaftar</p>
+                  <p class="text-xs font-bold text-slate-500">Siswa Terdaftar</p>
                   <div class="flex items-baseline gap-2 mt-0.5">
-                    <span id="kpi-players" class="text-2xl font-extrabold text-slate-900">0</span>
-                    <span class="text-[11px] font-bold text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded-md">Online</span>
+                    <span id="kpi-players" class="text-2xl font-display font-bold text-slate-900">0</span>
+                    <span class="text-[11px] font-extrabold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">Online</span>
                   </div>
                   <p class="text-[11px] text-slate-400 mt-0.5">Peserta aktif</p>
                 </div>
@@ -716,7 +786,7 @@
                       </li>
                       <li class="flex items-center gap-2.5">
                         <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold">3</span>
-                        <span>Papan peringkat di samping diperbarui secara langsung.</span>
+                        <span>Setiap soal hanya bisa dijawab <strong>1 kali</strong> oleh siswa sekelas.</span>
                       </li>
                     </ul>
                   </div>
@@ -735,35 +805,35 @@
 
               <!-- STATE 2: LIVE GAMEPLAY ARENA -->
               <div id="room-state-playing" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div class="lg:col-span-8 bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-soft flex flex-col justify-between">
+                <div class="lg:col-span-8 bg-white p-6 sm:p-8 rounded-3xl border-2 border-blue-100 shadow-soft flex flex-col justify-between">
                   <div>
                     <div class="flex items-center justify-between gap-4 mb-4">
-                      <span id="battle-q-counter" class="px-3 py-1 rounded-xl bg-brand-50 text-brand-600 text-xs font-extrabold">
+                      <span id="battle-q-counter" class="px-3.5 py-1.5 rounded-xl bg-brand-50 text-brand-600 text-xs font-extrabold">
                         Soal 1 / 10
                       </span>
                       <div class="flex items-center gap-2">
-                        <span id="battle-streak-badge" class="hidden px-2.5 py-1 rounded-xl bg-amber-100 text-amber-700 text-xs font-extrabold">
+                        <span id="battle-streak-badge" class="hidden px-3 py-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs font-extrabold shadow-xs">
                           🔥 Streak x2
                         </span>
-                        <div class="px-3.5 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1.5">
+                        <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1.5">
                           <i data-lucide="timer" class="w-3.5 h-3.5 text-amber-400"></i>
                           <span id="battle-timer-text">15s</span>
                         </div>
                       </div>
                     </div>
 
-                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-6">
-                      <div id="battle-timer-bar" class="h-full bg-brand-600 transition-all duration-300" style="width: 100%"></div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+                      <div id="battle-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-blue-500 to-indigo-600 transition-all duration-300" style="width: 100%"></div>
                     </div>
 
-                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 text-center mb-6">
-                      <span id="battle-q-topic" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Operasi Bilangan</span>
-                      <h3 id="battle-q-text" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">
+                    <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 border-2 border-blue-200/80 text-center mb-6">
+                      <span id="battle-q-topic" class="inline-block px-3 py-0.5 rounded-full bg-white text-[11px] font-extrabold uppercase tracking-wider text-brand-600 mb-3 shadow-2xs">Operasi Bilangan</span>
+                      <h3 id="battle-q-text" class="text-2xl sm:text-4xl font-display font-bold text-slate-900 leading-snug">
                         12 + 15 = ...
                       </h3>
                     </div>
 
-                    <div id="battle-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+                    <div id="battle-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
                   </div>
 
                   <div id="host-playing-controls" class="hidden mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
@@ -836,13 +906,13 @@
           <!-- PAGE 3: SOLO PRACTICE BY GRADE (KELAS 1 - 6 SD)                 -->
           <!-- =============================================================== -->
           <section id="page-practice" class="page-section hidden space-y-6 fade-in">
-            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="bg-white p-6 rounded-3xl border-2 border-sky-100 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 class="text-xl font-extrabold text-slate-900">Latihan Mandiri Kurikulum SD (Kelas 1–6)</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pilih jenjang kelas untuk berlatih soal matematika interaktif tanpa batas & kumpulkan XP!</p>
+                <h2 class="text-xl font-display font-bold text-slate-900">🎯 Latihan Mandiri Kurikulum SD (Kelas 1–6)</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pilih jenjang kelasmu untuk berlatih soal matematika interaktif tanpa batas & kumpulkan bintang XP!</p>
               </div>
               <div class="flex items-center gap-2">
-                <select id="practice-grade-select" onchange="startSoloPractice()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 outline-none">
+                <select id="practice-grade-select" onchange="startSoloPractice()" class="px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-sky-50/50 text-xs font-bold text-slate-800 outline-none">
                   <option value="1">Kelas 1 SD</option>
                   <option value="2">Kelas 2 SD</option>
                   <option value="3">Kelas 3 SD</option>
@@ -850,7 +920,7 @@
                   <option value="5">Kelas 5 SD</option>
                   <option value="6">Kelas 6 SD</option>
                 </select>
-                <button onclick="startSoloPractice()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+                <button onclick="startSoloPractice()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm">
                   Soal Baru
                 </button>
               </div>
@@ -858,17 +928,17 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="practice-grade-cards"></div>
 
-            <div class="max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-soft">
+            <div class="max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-3xl border-2 border-blue-100 shadow-soft">
               <div class="flex items-center justify-between mb-4">
-                <span id="solo-badge-grade" class="px-3 py-1 rounded-xl bg-blue-50 text-brand-600 text-xs font-extrabold">Kelas 1 SD</span>
-                <span class="text-xs font-bold text-emerald-600">Skor Sesi: <span id="solo-session-score">0</span> XP</span>
+                <span id="solo-badge-grade" class="px-3.5 py-1 rounded-xl bg-blue-50 text-brand-600 text-xs font-extrabold">Kelas 1 SD</span>
+                <span class="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-xs font-extrabold text-amber-700">⭐ Skor Sesi: <span id="solo-session-score">0</span> XP</span>
               </div>
-              <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 text-center mb-6">
-                <span id="solo-topic-label" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Penjumlahan</span>
-                <h3 id="solo-question-text" class="text-2xl sm:text-3xl font-extrabold text-slate-900">8 + 7 = ...</h3>
+              <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-sky-50 via-indigo-50 to-purple-50 border-2 border-indigo-100 text-center mb-6">
+                <span id="solo-topic-label" class="inline-block px-3 py-0.5 rounded-full bg-white text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 mb-3 shadow-2xs">Penjumlahan</span>
+                <h3 id="solo-question-text" class="text-2xl sm:text-4xl font-display font-bold text-slate-900">8 + 7 = ...</h3>
               </div>
-              <div id="solo-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
-              <div id="solo-feedback-box" class="hidden mt-5 p-4 rounded-xl text-xs font-bold text-center"></div>
+              <div id="solo-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+              <div id="solo-feedback-box" class="hidden mt-5 p-4 rounded-2xl text-xs font-extrabold text-center"></div>
             </div>
           </section>
 
@@ -876,7 +946,6 @@
           <!-- PAGE 4: QUESTION BANK CRUD + TEMPLATE PACKS + CSV (TEACHER ONLY)-->
           <!-- =============================================================== -->
           <section id="page-questions" class="page-section hidden space-y-6 fade-in">
-            <!-- Header & Teacher Actions -->
             <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <h2 class="text-xl font-extrabold text-slate-900">Bank Soal, Template & Impor Massal</h2>
@@ -903,7 +972,6 @@
               </div>
             </div>
 
-            <!-- Paket Template Soal Siap Pakai (Kurikulum Kelas 1 - 6 SD) -->
             <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-soft">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
@@ -922,7 +990,6 @@
               <div id="template-packs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
             </div>
 
-            <!-- Questions Table -->
             <div class="bg-white rounded-2xl border border-slate-100 shadow-soft overflow-hidden">
               <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
                 <span class="text-xs font-extrabold text-slate-700">Daftar Soal Tersimpan di Bank Soal (<span id="bank-filtered-count">0</span>)</span>
@@ -1032,7 +1099,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODALS (Create Room, Add/Edit Question, Import CSV, Confirm, Config)  -->
+  <!-- MODALS                                                                -->
   <!-- ===================================================================== -->
 
   <!-- MODAL 1: CREATE MULTIPLAYER ROOM -->
@@ -1326,9 +1393,6 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // =========================================================================
-    // CURATED CURRICULUM TEMPLATE PACKS (KELAS 1 - 6 SD)
-    // =========================================================================
     const CURRICULUM_TEMPLATES = {
       1: {
         title: 'Paket Dasar Bilangan & Hitung (Kelas 1)',
@@ -1422,7 +1486,7 @@
       unsubPlayers: null,
       questionTimerInterval: null,
       timeLeft: 15,
-      answeredCurrentQuestion: false,
+      answeredQuestionsMap: {}, // Menyimpan indeks soal yang sudah dijawab dalam sesi ini agar tidak bisa double submit
       soloScore: 0,
       soloCurrentQuestion: null,
       donutChart: null,
@@ -1430,9 +1494,6 @@
       parsedCSVQuestions: []
     };
 
-    // =========================================================================
-    // SMART MATH GENERATOR ENGINE (KURIKULUM KELAS 1 - 6 SD)
-    // =========================================================================
     function randInt(min, max) {
       return Math.floor(Math.random() * (max - min + 1)) + min;
     }
@@ -1467,16 +1528,13 @@
       let correctIndex = 0;
 
       if (g === 1) {
-        const isAdd = Math.random() > 0.4;
-        if (isAdd) {
-          const a = randInt(2, 12);
-          const b = randInt(1, 8);
+        if (Math.random() > 0.4) {
+          const a = randInt(2, 12), b = randInt(1, 8);
           topic = 'Penjumlahan Kelas 1';
           questionText = `${a} + ${b} = ...`;
           ({ options, correctIndex } = generateNumericOptions(a + b, 1));
         } else {
-          const a = randInt(8, 20);
-          const b = randInt(1, a - 1);
+          const a = randInt(8, 20), b = randInt(1, a - 1);
           topic = 'Pengurangan Kelas 1';
           questionText = `${a} - ${b} = ...`;
           ({ options, correctIndex } = generateNumericOptions(a - b, 1));
@@ -1484,14 +1542,12 @@
       } else if (g === 2) {
         const mode = randInt(1, 3);
         if (mode === 1) {
-          const a = randInt(15, 55);
-          const b = randInt(10, 40);
+          const a = randInt(15, 55), b = randInt(10, 40);
           topic = 'Penjumlahan Bilangan';
           questionText = `${a} + ${b} = ...`;
           ({ options, correctIndex } = generateNumericOptions(a + b, 2));
         } else if (mode === 2) {
-          const a = randInt(2, 5);
-          const b = randInt(2, 9);
+          const a = randInt(2, 5), b = randInt(2, 9);
           topic = 'Perkalian Dasar';
           questionText = `${a} × ${b} = ...`;
           ({ options, correctIndex } = generateNumericOptions(a * b, 2));
@@ -1504,14 +1560,12 @@
       } else if (g === 3) {
         const mode = randInt(1, 3);
         if (mode === 1) {
-          const a = randInt(6, 12);
-          const b = randInt(4, 9);
+          const a = randInt(6, 12), b = randInt(4, 9);
           topic = 'Perkalian Bilangan';
           questionText = `${a} × ${b} = ...`;
           ({ options, correctIndex } = generateNumericOptions(a * b, 3));
         } else if (mode === 2) {
-          const b = randInt(3, 9);
-          const ans = randInt(4, 12);
+          const b = randInt(3, 9), ans = randInt(4, 12);
           topic = 'Pembagian Bilangan';
           questionText = `${b * ans} ÷ ${b} = ...`;
           ({ options, correctIndex } = generateNumericOptions(ans, 1));
@@ -1524,8 +1578,7 @@
       } else if (g === 4) {
         const mode = randInt(1, 3);
         if (mode === 1) {
-          const p = randInt(6, 15);
-          const l = randInt(4, 10);
+          const p = randInt(6, 15), l = randInt(4, 10);
           topic = 'Luas Bangun Datar';
           questionText = `Luas persegi panjang (p = ${p} cm, l = ${l} cm) adalah ... cm²`;
           ({ options, correctIndex } = generateNumericOptions(p * l, 4));
@@ -1542,8 +1595,7 @@
           questionText = pick.q;
           ({ options, correctIndex } = generateNumericOptions(pick.a, 2));
         } else {
-          const a = randInt(12, 25);
-          const b = randInt(11, 19);
+          const a = randInt(12, 25), b = randInt(11, 19);
           topic = 'Operasi Hitung Campuran';
           questionText = `(${a} + ${b}) × 2 = ...`;
           ({ options, correctIndex } = generateNumericOptions((a + b) * 2, 2));
@@ -1562,9 +1614,7 @@
           questionText = `${persen}% dari ${total} adalah ...`;
           ({ options, correctIndex } = generateNumericOptions((persen / 100) * total, 5));
         } else {
-          const p = randInt(5, 10);
-          const l = randInt(3, 6);
-          const t = randInt(2, 5);
+          const p = randInt(5, 10), l = randInt(3, 6), t = randInt(2, 5);
           topic = 'Volume Balok';
           questionText = `Volume balok (${p} × ${l} × ${t} cm) adalah ... cm³`;
           ({ options, correctIndex } = generateNumericOptions(p * l * t, 10));
@@ -1572,8 +1622,7 @@
       } else {
         const mode = randInt(1, 3);
         if (mode === 1) {
-          const a = randInt(-15, -3);
-          const b = randInt(5, 20);
+          const a = randInt(-15, -3), b = randInt(5, 20);
           topic = 'Bilangan Bulat';
           questionText = `${a} + ${b} = ...`;
           ({ options, correctIndex } = generateNumericOptions(a + b, 1));
@@ -1618,18 +1667,12 @@
 
     window.openModal = function(id) {
       const m = document.getElementById(id);
-      if (m) {
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-      }
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
     };
 
     window.closeModal = function(id) {
       const m = document.getElementById(id);
-      if (m) {
-        m.classList.add('hidden');
-        m.classList.remove('flex');
-      }
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
     };
 
     window.toggleMobileSidebar = function(show) {
@@ -1645,7 +1688,6 @@
     };
 
     window.navigateTo = function(pageId) {
-      // Proteksi Role: Siswa tidak boleh mengakses halaman Bank Soal
       if (pageId === 'questions' && state.profile?.role !== 'teacher') {
         showToast('Menu Bank Soal hanya tersedia untuk Guru.', 'warning');
         return;
@@ -1665,7 +1707,6 @@
       });
 
       toggleMobileSidebar(false);
-
       if (pageId === 'practice' && !state.soloCurrentQuestion) {
         startSoloPractice();
       }
@@ -1676,29 +1717,62 @@
       const btnTeacher = document.getElementById('tab-btn-teacher');
       const formStudent = document.getElementById('form-student-login');
       const formTeacher = document.getElementById('form-teacher-container');
+      const brandPanel = document.getElementById('auth-brand-panel');
+      const brandSub = document.getElementById('auth-brand-subtitle');
+      const heroCopy = document.getElementById('auth-hero-copy');
 
       if (tab === 'student') {
-        btnStudent.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-brand-600 shadow-sm flex items-center justify-center gap-2';
-        btnTeacher.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2';
+        document.body.classList.add('theme-student');
+        document.body.classList.remove('theme-teacher');
+        btnStudent.className = 'flex-1 py-3 px-4 rounded-xl text-sm font-extrabold transition bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md flex items-center justify-center gap-2';
+        btnTeacher.className = 'flex-1 py-3 px-4 rounded-xl text-sm font-bold transition text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2';
+        brandPanel.className = 'lg:col-span-5 bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden transition-all duration-500';
+        brandSub.textContent = 'Petualangan Matematika • Kelas 1–6';
+        heroCopy.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-amber-200 text-xs font-bold mb-3">
+            🚀 Mode Bermain & Belajar
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold leading-tight mb-3">
+            Ayo Jadi Juara Matematika di Kelasmu!
+          </h2>
+          <p class="text-sm text-blue-100 leading-relaxed mb-6">
+            Pilih karakter avatarmu, masukkan <strong>Kode PIN 6 Digit</strong> sesuai kelasmu dari Bapak/Ibu Guru, dan kumpulkan bintang XP!
+          </p>
+        `;
         formStudent.classList.remove('hidden');
         formTeacher.classList.add('hidden');
       } else {
-        btnTeacher.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-brand-600 shadow-sm flex items-center justify-center gap-2';
-        btnStudent.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2';
+        document.body.classList.add('theme-teacher');
+        document.body.classList.remove('theme-student');
+        btnTeacher.className = 'flex-1 py-3 px-4 rounded-xl text-sm font-extrabold transition bg-gradient-to-r from-indigo-600 to-purple-700 text-white shadow-md flex items-center justify-center gap-2';
+        btnStudent.className = 'flex-1 py-3 px-4 rounded-xl text-sm font-bold transition text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2';
+        brandPanel.className = 'lg:col-span-5 bg-gradient-to-br from-slate-900 via-indigo-900 to-purple-900 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden transition-all duration-500';
+        brandSub.textContent = 'Dasbor Pendidik & Manajemen Kelas';
+        heroCopy.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-xs font-bold mb-3">
+            🎓 Portal Guru SD
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold leading-tight mb-3">
+            Kelola Kuis Kelas & Pantau Skor Secara Langsung
+          </h2>
+          <p class="text-sm text-indigo-200 leading-relaxed mb-6">
+            Buat room pertandingan dengan PIN khusus per kelas, gunakan paket template kurikulum atau impor CSV, dan ekspor rekap nilai otomatis.
+          </p>
+        `;
         formTeacher.classList.remove('hidden');
         formStudent.classList.add('hidden');
       }
     };
 
     // =========================================================================
-    // 4. AUTHENTICATION HANDLERS
+    // AUTHENTICATION HANDLERS
     // =========================================================================
     document.getElementById('student-grade').addEventListener('change', (e) => {
       const g = e.target.value;
       const hint = document.getElementById('student-pin-hint');
       const pinInput = document.getElementById('student-pin');
-      if (hint) hint.innerHTML = `Kode PIN Kelas ${g} SD selalu diawali angka <strong>${g}</strong> (${g}xxxxx)`;
-      if (pinInput) pinInput.placeholder = `PIN Kelas ${g} (awal ${g}xxxxx)`;
+      if (hint) hint.innerHTML = `💡 Kode PIN Kelas ${g} SD selalu diawali angka <strong>${g}</strong> (${g}xxxxx). Kosongkan jika ingin latihan sendiri!`;
+      if (pinInput) pinInput.placeholder = `${g}XXXXX`;
     });
 
     window.handleStudentEntry = async function(e) {
@@ -1709,14 +1783,17 @@
 
       if (!name) return showToast('Silakan masukkan nama panggilanmu!', 'warning');
 
-      if (pin && pin.length === 6 && Number(pin[0]) !== grade) {
-        return showToast(`PIN ${pin} bukan untuk Kelas ${grade} SD! PIN Kelas ${grade} harus diawali angka ${grade}.`, 'error');
+      if (pin && (pin.length !== 6 || Number(pin[0]) !== grade)) {
+        return showToast(`PIN ${pin} tidak valid untuk Kelas ${grade} SD! PIN Kelas ${grade} harus 6 digit dan diawali angka ${grade}.`, 'error');
       }
 
       try {
         const cred = await signInAnonymously(auth);
         const uid = cred.user.uid;
         const userDocRef = doc(db, 'users', uid);
+        const existingSnap = await getDoc(userDocRef);
+        const prevData = existingSnap.exists() ? existingSnap.data() : {};
+
         const profileData = {
           uid,
           name,
@@ -1724,16 +1801,17 @@
           role: 'student',
           grade,
           avatar: state.selectedAvatar,
-          totalScore: 0,
-          gamesPlayed: 0,
-          createdAt: serverTimestamp()
+          totalScore: prevData.totalScore || 0,
+          gamesPlayed: prevData.gamesPlayed || 0,
+          createdAt: prevData.createdAt || serverTimestamp()
         };
         await setDoc(userDocRef, profileData, { merge: true });
         state.profile = profileData;
 
+        enterAppShell();
         showToast(`Selamat datang, ${name} (Kelas ${grade} SD)!`, 'success');
         if (pin && pin.length === 6) {
-          setTimeout(() => joinRoom(pin), 400);
+          setTimeout(() => joinRoom(pin), 350);
         }
       } catch (err) {
         console.error(err);
@@ -1776,6 +1854,7 @@
         } else {
           state.profile = snap.data();
         }
+        enterAppShell();
         showToast('Berhasil masuk sebagai Guru!', 'success');
       } catch (err) {
         console.error(err);
@@ -1808,6 +1887,7 @@
         } else {
           state.profile = snap.data();
         }
+        enterAppShell();
         showToast('Berhasil masuk dengan Akun Google!', 'success');
       } catch (err) {
         console.error(err);
@@ -1834,15 +1914,8 @@
           if (snap.exists()) {
             state.profile = snap.data();
           } else {
-            state.profile = {
-              uid: user.uid,
-              name: user.displayName || 'Peserta SD',
-              role: user.isAnonymous ? 'student' : 'teacher',
-              grade: 1,
-              avatar: user.isAnonymous ? '🦊' : '👨‍🏫',
-              totalScore: 0,
-              gamesPlayed: 0
-            };
+            // Tunggu handleStudentEntry atau handleTeacherAuth menyimpan profil terlebih dahulu
+            return;
           }
         }
         enterAppShell();
@@ -1853,19 +1926,61 @@
     });
 
     function enterAppShell() {
+      if (!state.profile) return;
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
 
       const p = state.profile;
       const isTeacher = p.role === 'teacher';
 
+      const sidebarEl = document.getElementById('sidebar');
+      const sidebarLogo = document.getElementById('sidebar-logo-box');
+      const sidebarRoleBadge = document.getElementById('sidebar-role-badge');
+      const sidebarPromoCard = document.getElementById('sidebar-promo-card');
+      const heroBanner = document.getElementById('role-hero-banner');
+      const heroRoleChip = document.getElementById('hero-role-chip');
+      const dashboardSub = document.getElementById('dashboard-subtitle');
+      const studentPlayBtn = document.getElementById('btn-hero-student-play');
+
+      if (isTeacher) {
+        document.body.classList.add('theme-teacher');
+        document.body.classList.remove('theme-student');
+        sidebarEl.className = 'fixed lg:static inset-y-0 left-0 z-40 w-[265px] bg-gradient-to-b from-white via-indigo-50/30 to-slate-50 border-r border-slate-100 flex flex-col justify-between p-5 transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 no-print';
+        sidebarLogo.className = 'w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-700 text-white flex items-center justify-center font-display font-bold text-xl shadow-md';
+        sidebarRoleBadge.className = 'inline-block mt-1 px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-extrabold';
+        sidebarRoleBadge.textContent = 'Portal Guru SD';
+        sidebarPromoCard.className = 'p-4 rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-slate-800 text-white relative overflow-hidden shadow-lg';
+        document.getElementById('sidebar-promo-title').textContent = 'Kelola Kuis Kelas';
+        document.getElementById('sidebar-promo-desc').textContent = 'Buat room tanding baru dengan PIN otomatis per jenjang kelas.';
+
+        heroBanner.className = 'rounded-3xl p-6 sm:p-7 text-white bg-gradient-to-r from-slate-900 via-indigo-900 to-purple-900 shadow-lg relative overflow-hidden';
+        heroRoleChip.textContent = '🎓 Dasbor Pengajar & Host Arena';
+        dashboardSub.textContent = 'Kelola bank soal kurikulum, buka room pertandingan kelas 1–6, dan pantau progres seluruh siswa.';
+        studentPlayBtn.classList.add('hidden');
+      } else {
+        document.body.classList.add('theme-student');
+        document.body.classList.remove('theme-teacher');
+        sidebarEl.className = 'fixed lg:static inset-y-0 left-0 z-40 w-[265px] bg-gradient-to-b from-white via-sky-50/50 to-amber-50/30 border-r border-slate-100 flex flex-col justify-between p-5 transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 no-print';
+        sidebarLogo.className = 'w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-600 text-white flex items-center justify-center font-display font-bold text-xl shadow-md';
+        sidebarRoleBadge.className = 'inline-block mt-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold';
+        sidebarRoleBadge.textContent = `Kelas ${p.grade || 1} SD`;
+        sidebarPromoCard.className = 'p-4 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white relative overflow-hidden shadow-lg';
+        document.getElementById('sidebar-promo-title').textContent = 'Siap Bertanding?';
+        document.getElementById('sidebar-promo-desc').textContent = 'Masukkan PIN kelasmu atau asah kemampuan berhitungmu!';
+
+        heroBanner.className = 'rounded-3xl p-6 sm:p-7 text-white bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 shadow-lg relative overflow-hidden';
+        heroRoleChip.textContent = `🚀 Zona Juara • Kelas ${p.grade || 1} SD`;
+        dashboardSub.textContent = 'Ayo tantang teman sekelasmu di Arena Multiplayer atau berlatih soal untuk mengumpulkan bintang XP!';
+        studentPlayBtn.classList.remove('hidden');
+      }
+
       document.getElementById('header-avatar').textContent = p.avatar || (isTeacher ? '👨‍🏫' : '🦊');
       document.getElementById('header-user-name').textContent = p.name;
       document.getElementById('header-user-role').textContent = isTeacher ? 'Guru / Host Room' : `Siswa • Kelas ${p.grade || 1} SD`;
-      document.getElementById('dashboard-greeting').textContent = `Halo, ${p.name}! 👋`;
+      document.getElementById('dashboard-greeting').textContent = isTeacher ? `Selamat bertugas, ${p.name}! 🎓` : `Halo, Juara ${p.name}! 🌟`;
       document.getElementById('kpi-xp').textContent = p.totalScore || 0;
+      document.getElementById('header-xp-pill').textContent = `${p.totalScore || 0} XP`;
 
-      // STRICT ROLE VISIBILITY: Menu Bank Soal HANYA tampil untuk Guru
       const navQuestionsBtn = document.getElementById('nav-questions');
       if (isTeacher) {
         navQuestionsBtn.classList.remove('hidden');
@@ -1887,7 +2002,7 @@
         document.getElementById('arena-grade-lock-badge').textContent = `Khusus Kelas ${p.grade} SD (PIN: ${p.grade}xxxxx)`;
         document.getElementById('arena-grade-lock-desc').textContent = `Akunmu terdaftar di Kelas ${p.grade} SD. Kamu hanya dapat bergabung ke room Kelas ${p.grade}.`;
         document.getElementById('arena-rooms-list-title').textContent = `Daftar Room Aktif — Kelas ${p.grade} SD`;
-        document.getElementById('arena-pin-input').placeholder = `PIN ${p.grade}XXXXX`;
+        document.getElementById('arena-pin-input').placeholder = `${p.grade}XXXXX`;
       } else {
         document.getElementById('kpi-rooms-sub').textContent = 'Kelas 1 – 6 SD';
         document.getElementById('arena-grade-lock-badge').textContent = 'Semua Kelas (1–6)';
@@ -1912,7 +2027,7 @@
     };
 
     // =========================================================================
-    // 5. REAL-TIME FIRESTORE LISTENERS
+    // REAL-TIME FIRESTORE LISTENERS
     // =========================================================================
     function initRealtimeListeners() {
       const roomsQuery = query(collection(db, 'rooms'), orderBy('createdAt', 'desc'));
@@ -1921,7 +2036,6 @@
         updateRoomsUI();
       }, (err) => console.warn('Firestore rooms listener error:', err));
 
-      // Hanya guru yang memuat manajemen Bank Soal
       if (state.profile?.role === 'teacher') {
         const questionsQuery = query(collection(db, 'questions'), orderBy('createdAt', 'desc'));
         onSnapshot(questionsQuery, (snapshot) => {
@@ -2302,6 +2416,8 @@
       if (me) {
         state.profile.totalScore = me.totalScore || 0;
         document.getElementById('kpi-xp').textContent = state.profile.totalScore;
+        const headerXp = document.getElementById('header-xp-pill');
+        if (headerXp) headerXp.textContent = `${state.profile.totalScore} XP`;
       }
 
       const activeUsersContainer = document.getElementById('dashboard-active-users');
@@ -2357,7 +2473,7 @@
     };
 
     // =========================================================================
-    // 8 & 9. MULTIPLAYER ROOM CREATION & CLASS-LOCKED ACCESS
+    // MULTIPLAYER ROOM CREATION & STRICT CLASS-LOCKED ACCESS
     // =========================================================================
     window.openCreateRoomModal = function() {
       if (state.profile?.role !== 'teacher') {
@@ -2483,6 +2599,7 @@
 
         const rData = roomSnap.data();
 
+        // VALIDASI KETAT KELAS: Siswa tidak boleh masuk ke room kelas lain
         if (state.profile.role === 'student') {
           const myGrade = Number(state.profile.grade || 1);
           const roomGrade = Number(rData.grade);
@@ -2499,6 +2616,7 @@
         document.getElementById('arena-active-room-view').classList.remove('hidden');
 
         state.activeRoomCode = roomCode;
+        state.answeredQuestionsMap = {};
 
         if (state.profile.role === 'student') {
           const playerRef = doc(db, 'rooms', roomCode, 'players', state.user.uid);
@@ -2507,7 +2625,7 @@
             await setDoc(playerRef, {
               uid: state.user.uid,
               name: state.profile.name,
-              grade: state.profile.grade || rData.grade,
+              grade: Number(state.profile.grade),
               avatar: state.profile.avatar || '🦊',
               score: 0,
               correctCount: 0,
@@ -2516,6 +2634,13 @@
               lastAnsweredIndex: -1,
               joinedAt: serverTimestamp()
             });
+          } else {
+            const pData = pSnap.data();
+            if (typeof pData.lastAnsweredIndex === 'number' && pData.lastAnsweredIndex >= 0) {
+              for (let k = 0; k <= pData.lastAnsweredIndex; k++) {
+                state.answeredQuestionsMap[k] = true;
+              }
+            }
           }
         }
 
@@ -2592,7 +2717,7 @@
             <span class="text-lg">${p.avatar || '🦊'}</span>
             <div class="truncate">
               <p class="text-xs font-bold text-slate-900 truncate">${p.name}</p>
-              <p class="text-[10px] text-slate-400">${p.correctCount || 0} Benar</p>
+              <p class="text-[10px] text-slate-400">${p.correctCount || 0} Benar • Kelas ${p.grade}</p>
             </div>
           </div>
           <span class="text-xs font-extrabold text-brand-600">${p.score || 0}</span>
@@ -2613,7 +2738,7 @@
       const q = room.questions[idx];
       if (!q) return;
 
-      state.answeredCurrentQuestion = false;
+      const alreadyAnsweredThisIndex = Boolean(state.answeredQuestionsMap[idx]);
       const totalQ = room.questions.length;
 
       document.getElementById('battle-q-counter').textContent = `Soal ${idx + 1} / ${totalQ}`;
@@ -2622,21 +2747,28 @@
 
       const letters = ['A', 'B', 'C', 'D'];
       const optColors = [
-        'hover:border-blue-500 hover:bg-blue-50/50',
-        'hover:border-emerald-500 hover:bg-emerald-50/50',
-        'hover:border-amber-500 hover:bg-amber-50/50',
-        'hover:border-purple-500 hover:bg-purple-50/50'
+        'border-blue-200 hover:border-blue-500 hover:bg-blue-50/70',
+        'border-emerald-200 hover:border-emerald-500 hover:bg-emerald-50/70',
+        'border-amber-200 hover:border-amber-500 hover:bg-amber-50/70',
+        'border-purple-200 hover:border-purple-500 hover:bg-purple-50/70'
+      ];
+      const badgeColors = [
+        'bg-blue-500 text-white',
+        'bg-emerald-500 text-white',
+        'bg-amber-500 text-white',
+        'bg-purple-500 text-white'
       ];
 
       const isHost = room.hostId === state.user.uid;
+      const isDisabled = isHost || alreadyAnsweredThisIndex;
       const optionsGrid = document.getElementById('battle-options-grid');
       optionsGrid.innerHTML = q.options.map((opt, i) => `
-        <button onclick="submitBattleAnswer(${i})" id="battle-opt-btn-${i}" ${isHost ? 'disabled' : ''}
-          class="p-4 rounded-2xl border-2 border-slate-200 bg-white text-left flex items-center gap-3.5 transition ${isHost ? 'opacity-80 cursor-default' : optColors[i]}">
-          <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">
+        <button onclick="submitBattleAnswer(${i})" id="battle-opt-btn-${i}" ${isDisabled ? 'disabled' : ''}
+          class="option-card-kid p-4 sm:p-5 rounded-2xl border-2 bg-white text-left flex items-center gap-4 ${isDisabled ? 'border-slate-200 opacity-75 cursor-default' : optColors[i]}">
+          <span class="w-10 h-10 rounded-xl ${badgeColors[i]} font-display font-bold text-base flex items-center justify-center shrink-0 shadow-xs">
             ${letters[i]}
           </span>
-          <span class="text-base sm:text-lg font-extrabold text-slate-900">${opt}</span>
+          <span class="text-lg sm:text-xl font-display font-bold text-slate-900">${opt}</span>
         </button>
       `).join('');
 
@@ -2662,12 +2794,16 @@
     }
 
     window.submitBattleAnswer = async function(selectedIndex) {
-      if (state.answeredCurrentQuestion || !state.activeRoomData) return;
+      if (!state.activeRoomData) return;
       if (state.activeRoomData.hostId === state.user.uid) return;
 
-      state.answeredCurrentQuestion = true;
       const room = state.activeRoomData;
       const qIdx = room.currentQuestionIndex || 0;
+
+      // Cegah menjawab soal yang sama lebih dari 1 kali
+      if (state.answeredQuestionsMap[qIdx]) return;
+      state.answeredQuestionsMap[qIdx] = true;
+
       const q = room.questions[qIdx];
       const isCorrect = selectedIndex === q.correctIndex;
 
@@ -2676,11 +2812,11 @@
         if (!btn) return;
         btn.disabled = true;
         if (i === q.correctIndex) {
-          btn.className = 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left flex items-center gap-3.5';
+          btn.className = 'p-4 sm:p-5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left flex items-center gap-4';
         } else if (i === selectedIndex && !isCorrect) {
-          btn.className = 'p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left flex items-center gap-3.5';
+          btn.className = 'p-4 sm:p-5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left flex items-center gap-4';
         } else {
-          btn.className = 'p-4 rounded-2xl border-2 border-slate-100 bg-slate-50 opacity-50 text-left flex items-center gap-3.5';
+          btn.className = 'p-4 sm:p-5 rounded-2xl border-2 border-slate-100 bg-slate-50 opacity-50 text-left flex items-center gap-4';
         }
       });
 
@@ -2794,6 +2930,7 @@
       clearInterval(state.questionTimerInterval);
       state.activeRoomCode = null;
       state.activeRoomData = null;
+      state.answeredQuestionsMap = {};
       document.getElementById('arena-active-room-view').classList.add('hidden');
       document.getElementById('arena-browser-view').classList.remove('hidden');
     };
@@ -2815,10 +2952,16 @@
       document.getElementById('solo-feedback-box').classList.add('hidden');
 
       const letters = ['A', 'B', 'C', 'D'];
+      const soloBadges = [
+        'bg-blue-500 text-white',
+        'bg-emerald-500 text-white',
+        'bg-amber-500 text-white',
+        'bg-purple-500 text-white'
+      ];
       document.getElementById('solo-options-grid').innerHTML = q.options.map((opt, idx) => `
-        <button onclick="checkSoloAnswer(${idx})" id="solo-opt-${idx}" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-brand-600 hover:bg-brand-50/40 text-left flex items-center gap-3 transition">
-          <span class="w-8 h-8 rounded-xl bg-slate-100 font-extrabold text-xs flex items-center justify-center">${letters[idx]}</span>
-          <span class="text-base font-extrabold text-slate-900">${opt}</span>
+        <button onclick="checkSoloAnswer(${idx})" id="solo-opt-${idx}" class="option-card-kid p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-brand-600 hover:bg-brand-50/40 text-left flex items-center gap-3.5">
+          <span class="w-9 h-9 rounded-xl ${soloBadges[idx]} font-display font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">${letters[idx]}</span>
+          <span class="text-lg sm:text-xl font-display font-bold text-slate-900">${opt}</span>
         </button>
       `).join('');
     };
@@ -2835,22 +2978,22 @@
         const btn = document.getElementById(`solo-opt-${i}`);
         btn.disabled = true;
         if (i === q.correctIndex) {
-          btn.className = 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left flex items-center gap-3';
+          btn.className = 'p-4 sm:p-5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left flex items-center gap-3.5';
         } else if (i === idx && !isCorrect) {
-          btn.className = 'p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left flex items-center gap-3';
+          btn.className = 'p-4 sm:p-5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left flex items-center gap-3.5';
         }
       });
 
       if (isCorrect) {
         state.soloScore += 100;
         document.getElementById('solo-session-score').textContent = state.soloScore;
-        fb.className = 'mt-5 p-4 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-extrabold text-center';
+        fb.className = 'mt-5 p-4 rounded-2xl bg-emerald-50 text-emerald-700 text-xs font-extrabold text-center';
         fb.textContent = '🎉 Hebat! Jawabanmu Benar (+100 XP). Memuat soal berikutnya...';
         if (state.user) {
           updateDoc(doc(db, 'users', state.user.uid), { totalScore: increment(100) }).catch(() => {});
         }
       } else {
-        fb.className = 'mt-5 p-4 rounded-xl bg-rose-50 text-rose-700 text-xs font-extrabold text-center';
+        fb.className = 'mt-5 p-4 rounded-2xl bg-rose-50 text-rose-700 text-xs font-extrabold text-center';
         fb.textContent = `Belum tepat! Jawaban yang benar adalah ${q.options[q.correctIndex]}. Memuat soal berikutnya...`;
       }
 
