@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathArena SD — Permainan Matematika Multiplayer Kelas 1–6</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans (Clean Modern SaaS Typography) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8',
+            },
+            canvas: '#EEF2FF',
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -5px rgba(15, 23, 42, 0.04)',
+            'shell': '0 24px 60px -12px rgba(37, 99, 235, 0.12)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js & Lucide Icons CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- 2. CSS STYLES (Design Tokens & Custom Styling) -->
+  <style>
+    :root {
+      --bg-outer: #EEF2FF;
+      --bg-main: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --primary-soft: #EFF6FF;
+      --accent-green: #10B981;
+      --green-soft: #ECFDF5;
+      --accent-amber: #F59E0B;
+      --amber-soft: #FFFBEB;
+      --accent-purple: #8B5CF6;
+      --purple-soft: #F5F3FF;
+      --text-primary: #0F172A;
+      --text-secondary: #64748B;
+      --border-color: #E2E8F0;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #E0E7FF 0%, #EEF2FF 45%, #F8FAFC 100%);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Animasi Transisi Halus */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pulse-ring {
+      animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.04); opacity: 0.85; }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+      #app-shell { box-shadow: none !important; border: none !important; margin: 0 !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-600 selection:text-white">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: LANDING & AUTHENTICATION SCREEN                               -->
+  <!-- ===================================================================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-5xl bg-white rounded-[28px] shadow-shell border border-slate-100 overflow-hidden grid grid-cols-1 lg:grid-cols-12 fade-in">
+      
+      <!-- Left Branding Panel (FlowTask Style Gradient) -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-brand-600 via-blue-600 to-indigo-700 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10 blur-xl"></div>
+        <div class="absolute -left-12 -bottom-12 w-56 h-56 rounded-full bg-indigo-400/20 blur-xl"></div>
+        
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-11 h-11 rounded-2xl bg-white text-brand-600 flex items-center justify-center shadow-lg font-extrabold text-xl">
+              ∑
+            </div>
+            <div>
+              <h1 class="text-xl font-extrabold tracking-tight">MathArena SD</h1>
+              <p class="text-xs text-blue-100 font-medium">Multiplayer Math Battle • Kelas 1–6</p>
+            </div>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight mb-4">
+            Belajar Matematika Jadi Seru & Kompetitif!
+          </h2>
+          <p class="text-sm text-blue-100 leading-relaxed mb-6">
+            Platform kuis matematika interaktif <em>real-time</em> untuk siswa SD kelas 1 sampai 6. Siswa masuk cukup dengan Kode PIN 6 digit, sementara Guru memantau skor secara langsung.
+          </p>
+
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-3 rounded-2xl border border-white/15">
+              <i data-lucide="zap" class="w-5 h-5 text-amber-300 shrink-0"></i>
+              <span>Sinkronisasi skor langsung (<em>Real-Time</em>) antar perangkat</span>
+            </div>
+            <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-3 rounded-2xl border border-white/15">
+              <i data-lucide="layers" class="w-5 h-5 text-emerald-300 shrink-0"></i>
+              <span>Kurikulum lengkap Kelas 1, 2, 3, 4, 5, hingga Kelas 6 SD</span>
+            </div>
+            <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-3 rounded-2xl border border-white/15">
+              <i data-lucide="bar-chart-3" class="w-5 h-5 text-purple-200 shrink-0"></i>
+              <span>Dasbor analitik guru & unduh rekap nilai CSV otomatis</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 mt-8 pt-6 border-t border-white/15 flex items-center justify-between text-xs text-blue-100">
+          <span id="firebase-status-badge" class="inline-flex items-center gap-1.5 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Firebase: matharena-sd
+          </span>
+          <button onclick="openModal('firebase-config-modal')" class="underline hover:text-white transition">
+            Ubah Config
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Login Tabs Panel -->
+      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+        <!-- Role Switcher Pills -->
+        <div class="flex p-1.5 bg-slate-100 rounded-2xl mb-7">
+          <button id="tab-btn-student" onclick="switchAuthTab('student')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-brand-600 shadow-sm flex items-center justify-center gap-2">
+            <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+            Masuk Siswa (PIN / Latihan)
+          </button>
+          <button id="tab-btn-teacher" onclick="switchAuthTab('teacher')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+            Masuk Guru / Host
+          </button>
+        </div>
+
+        <!-- TAB A: STUDENT LOGIN -->
+        <form id="form-student-login" onsubmit="handleStudentEntry(event)" class="space-y-4">
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900">Halo, Juara Matematika! 👋</h3>
+            <p class="text-sm text-slate-500 mt-0.5">Masukkan Kode PIN dari gurumu untuk bertanding, atau kosongkan untuk latihan.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Panggilan</label>
+              <input type="text" id="student-name" required maxlength="20" placeholder="Contoh: Budi Santoso"
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-sm font-semibold transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pilih Kelas</label>
+              <select id="student-grade" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-sm font-semibold transition">
+                <option value="1">Kelas 1 SD (Bilangan & Hitung Dasar)</option>
+                <option value="2">Kelas 2 SD (Hingga 100 & Kali Dasar)</option>
+                <option value="3">Kelas 3 SD (Kali, Bagi & Pecahan)</option>
+                <option value="4">Kelas 4 SD (KPK, FPB & Luas Bangun)</option>
+                <option value="5">Kelas 5 SD (Pecahan, Desimal & Volume)</option>
+                <option value="6">Kelas 6 SD (Bilangan Bulat & Lingkaran)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kode PIN Room (Opsional — 6 Digit)</label>
+            <input type="text" id="student-pin" maxlength="6" pattern="[0-9]*" inputmode="numeric" placeholder="Ketik 6 digit PIN jika ada room aktif..."
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-base font-extrabold tracking-[0.25em] text-center uppercase transition" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pilih Avatar Karakter</label>
+            <div id="avatar-selector" class="grid grid-cols-6 gap-2">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <button type="submit" id="btn-student-submit" class="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2 mt-2">
+            <span>Masuk ke MathArena</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- TAB B: TEACHER LOGIN -->
+        <div id="form-teacher-container" class="hidden space-y-4">
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900">Portal Guru & Pengelola Room</h3>
+            <p class="text-sm text-slate-500 mt-0.5">Masuk untuk membuat ruang tanding multiplayer, mengelola bank soal, dan mengunduh nilai.</p>
+          </div>
+
+          <form id="form-teacher-login" onsubmit="handleTeacherEmailAuth(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email Guru</label>
+              <input type="email" id="teacher-email" required placeholder="guru@sekolah.sch.id"
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-sm font-medium transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kata Sandi</label>
+              <input type="password" id="teacher-password" required minlength="6" placeholder="Minimal 6 karakter"
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-sm font-medium transition" />
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
+                <input type="checkbox" id="teacher-is-register" class="rounded text-brand-600 focus:ring-brand-600">
+                <span>Centang untuk <strong>Daftar Akun Guru Baru</strong></span>
+              </label>
+            </div>
+            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 transition">
+              Masuk / Daftar dengan Email
+            </button>
+          </form>
+
+          <div class="relative flex py-1 items-center">
+            <div class="flex-grow border-t border-slate-200"></div>
+            <span class="flex-shrink mx-3 text-xs font-semibold text-slate-400">ATAU</span>
+            <div class="flex-grow border-t border-slate-200"></div>
+          </div>
+
+          <button type="button" onclick="handleTeacherGoogleAuth()" class="w-full py-3 px-6 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-2.5">
+            <svg class="w-5 h-5" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+            </svg>
+            <span>Masuk Cepat dengan Akun Google</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: MAIN APPLICATION SHELL (FlowTask Dashboard Architecture)      -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen p-2 sm:p-4 lg:p-6">
+    <div class="max-w-[1440px] mx-auto bg-white rounded-[24px] shadow-shell border border-slate-200/70 min-h-[calc(100vh-3rem)] flex overflow-hidden relative">
+
+      <!-- MOBILE SIDEBAR OVERLAY -->
+      <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+      <!-- LEFT SIDEBAR (FlowTask Design) -->
+      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[260px] bg-white border-r border-slate-100 flex flex-col justify-between p-5 transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 no-print">
+        <div>
+          <!-- Brand Header -->
+          <div class="flex items-center justify-between px-2 mb-8">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-md shadow-brand-600/20">
+                ∑
+              </div>
+              <div>
+                <span class="font-extrabold text-lg text-slate-900 tracking-tight block leading-none">MathArena</span>
+                <span class="text-[11px] font-semibold text-slate-400">SD Kelas 1 – 6</span>
+              </div>
+            </div>
+            <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <!-- Navigation Links -->
+          <nav class="space-y-1.5" id="sidebar-nav">
+            <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-brand-50 text-brand-600 transition">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>Dasbor Utama</span>
+            </button>
+            <button onclick="navigateTo('arena')" data-nav="arena" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition">
+              <i data-lucide="swords" class="w-4 h-4"></i>
+              <span>Arena Multiplayer</span>
+              <span id="live-rooms-badge" class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Live</span>
+            </button>
+            <button onclick="navigateTo('practice')" data-nav="practice" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition">
+              <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+              <span>Latihan Kelas 1–6</span>
+            </button>
+            <button onclick="navigateTo('questions')" data-nav="questions" id="nav-questions" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition">
+              <i data-lucide="book-open-check" class="w-4 h-4"></i>
+              <span>Bank Soal Kurikulum</span>
+            </button>
+            <button onclick="navigateTo('leaderboard')" data-nav="leaderboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition">
+              <i data-lucide="trophy" class="w-4 h-4"></i>
+              <span>Papan Peringkat</span>
+            </button>
+            <button onclick="navigateTo('reports')" data-nav="reports" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>Laporan & Rekap Nilai</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Bottom Promo / Quick Action Card (FlowTask "Upgrade to Pro" Equivalent) -->
+        <div class="mt-6 space-y-3">
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-600 text-white relative overflow-hidden shadow-lg shadow-brand-600/20">
+            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center mb-3">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+            </div>
+            <h4 class="font-bold text-sm leading-snug">Mulai Pertandingan</h4>
+            <p class="text-xs text-blue-100 mt-1 leading-relaxed">
+              Buat room PIN 6-digit atau gabung kuis cepat sekarang!
+            </p>
+            <button onclick="handleQuickArenaCTA()" class="mt-3.5 w-full py-2 px-3 rounded-xl bg-white text-brand-600 hover:bg-blue-50 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+              <span id="sidebar-cta-label">Buka Arena</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <button onclick="handleLogout()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Keluar dari Sesi</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA -->
+      <div class="flex-1 flex flex-col min-w-0 bg-slate-50/60">
+        
+        <!-- TOP HEADER BAR (FlowTask Style) -->
+        <header class="h-18 bg-white border-b border-slate-100 px-4 sm:px-7 py-3.5 flex items-center justify-between gap-4 sticky top-0 z-20 no-print">
+          <div class="flex items-center gap-3 flex-1 max-w-md">
+            <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="global-search" onkeyup="handleGlobalSearch(this.value)" placeholder="Cari room, materi kelas 1–6, atau soal..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100/80 border border-transparent focus:bg-white focus:border-brand-600 text-xs sm:text-sm outline-none transition" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- Quick Join PIN Pill -->
+            <button onclick="navigateTo('arena')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 text-brand-600 hover:bg-brand-100 text-xs font-bold transition">
+              <i data-lucide="hash" class="w-3.5 h-3.5"></i>
+              <span>Gabung PIN</span>
+            </button>
+
+            <!-- Notification Bell -->
+            <button onclick="showToast('Semua sistem Firebase terhubung & sinkron secara real-time.', 'info')" class="relative p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span class="w-2 h-2 rounded-full bg-rose-500 absolute top-2 right-2"></span>
+            </button>
+
+            <!-- User Profile Pill -->
+            <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+              <div id="header-avatar" class="w-9 h-9 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-lg font-bold shadow-xs">
+                🦊
+              </div>
+              <div class="hidden md:block text-left">
+                <div id="header-user-name" class="text-xs font-extrabold text-slate-900 leading-tight">Pengguna</div>
+                <div id="header-user-role" class="text-[11px] font-medium text-slate-500">Siswa SD</div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- DYNAMIC PAGE VIEWS -->
+        <main class="flex-1 p-4 sm:p-7 overflow-y-auto space-y-6">
+
+          <!-- =============================================================== -->
+          <!-- PAGE 1: DASHBOARD OVERVIEW (FlowTask Reference Layout)          -->
+          <!-- =============================================================== -->
+          <section id="page-dashboard" class="page-section space-y-6 fade-in">
+            <!-- Greeting & Action Row -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 id="dashboard-greeting" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                  Selamat datang kembali! 👋
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                  Pantau aktivitas pertandingan matematika interaktif Kelas 1 sampai 6 hari ini.
+                </p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 flex items-center gap-2 shadow-2xs">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-600"></i>
+                  <span id="current-date-label">Tahun Ajaran Aktif</span>
+                </div>
+                <button id="btn-hero-create-room" onclick="openCreateRoomModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Buat Room</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4 KPI STAT CARDS (FlowTask Top Row) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <!-- Card 1: Blue -->
+              <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-brand-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold text-slate-500">Room Pertandingan</p>
+                  <div class="flex items-baseline gap-2 mt-0.5">
+                    <span id="kpi-rooms" class="text-2xl font-extrabold text-slate-900">0</span>
+                    <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">Aktif</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Kelas 1 – 6 SD</p>
+                </div>
+              </div>
+
+              <!-- Card 2: Green -->
+              <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold text-slate-500">Bank Soal Siap</p>
+                  <div class="flex items-baseline gap-2 mt-0.5">
+                    <span id="kpi-questions" class="text-2xl font-extrabold text-slate-900">0</span>
+                    <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">+Auto</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Kurikulum Nasional</p>
+                </div>
+              </div>
+
+              <!-- Card 3: Amber -->
+              <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+                  <i data-lucide="star" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold text-slate-500">Poin XP Kamu</p>
+                  <div class="flex items-baseline gap-2 mt-0.5">
+                    <span id="kpi-xp" class="text-2xl font-extrabold text-slate-900">0</span>
+                    <span class="text-[11px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-md">XP</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Akumulasi skor</p>
+                </div>
+              </div>
+
+              <!-- Card 4: Purple -->
+              <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="users" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold text-slate-500">Siswa Terdaftar</p>
+                  <div class="flex items-baseline gap-2 mt-0.5">
+                    <span id="kpi-players" class="text-2xl font-extrabold text-slate-900">0</span>
+                    <span class="text-[11px] font-bold text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded-md">Online</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Peserta aktif</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- MIDDLE ROW 1: Progress Per Kelas, Donut Overview, Weekly Schedule (3 Columns like FlowTask) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              
+              <!-- Col 1 (5 cols): Capaian Materi Kelas 1 - 6 -->
+              <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-bold text-sm text-slate-900">Kesiapan Materi per Jenjang</h3>
+                  <button onclick="navigateTo('practice')" class="text-xs font-bold text-brand-600 hover:underline">Latihan →</button>
+                </div>
+                <div class="space-y-3.5" id="grade-progress-list">
+                  <!-- Rendered dynamically for Grades 1-6 -->
+                </div>
+              </div>
+
+              <!-- Col 2 (3 cols): Ringkasan Jawaban (Donut Chart) -->
+              <div class="lg:col-span-3 bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex flex-col justify-between">
+                <h3 class="font-bold text-sm text-slate-900 mb-2">Ringkasan Soal</h3>
+                <div class="relative w-40 h-40 mx-auto my-2">
+                  <canvas id="donutOverviewChart"></canvas>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span id="donut-total-label" class="text-xl font-extrabold text-slate-900">6</span>
+                    <span class="text-[10px] font-semibold text-slate-400">Jenjang SD</span>
+                  </div>
+                </div>
+                <div class="space-y-1.5 mt-2 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-brand-600"></span>Kelas Bawah (1–3)</span>
+                    <span class="font-bold text-slate-900">50%</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Kelas Atas (4–6)</span>
+                    <span class="font-bold text-slate-900">50%</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span>Mode Generator</span>
+                    <span class="font-bold text-slate-900">∞</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Col 3 (4 cols): Jadwal & Sesi Kelas Minggu Ini -->
+              <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold text-sm text-slate-900">Jadwal Arena Minggu Ini</h3>
+                  <button onclick="navigateTo('arena')" class="text-xs font-bold text-brand-600 hover:underline">Lihat Arena →</button>
+                </div>
+                
+                <!-- Mini Week Strip -->
+                <div id="week-calendar-strip" class="grid grid-cols-7 gap-1 text-center mb-4">
+                  <!-- Rendered by JS -->
+                </div>
+
+                <!-- Upcoming / Active Sessions List -->
+                <div id="upcoming-sessions-list" class="space-y-2.5">
+                  <!-- Rendered from Firestore rooms -->
+                </div>
+              </div>
+            </div>
+
+            <!-- MIDDLE ROW 2: Top Pemain & Grafik Aktivitas Skor -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Active Players List (5 cols) -->
+              <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-soft">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-bold text-sm text-slate-900">Siswa & Guru Aktif</h3>
+                  <button onclick="navigateTo('leaderboard')" class="text-xs font-bold text-brand-600 hover:underline">Semua →</button>
+                </div>
+                <div id="dashboard-active-users" class="space-y-3">
+                  <p class="text-xs text-slate-400 text-center py-6">Memuat daftar pengguna dari Firestore...</p>
+                </div>
+              </div>
+
+              <!-- Weekly Bar Chart (7 cols) -->
+              <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-100 shadow-soft">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 class="font-bold text-sm text-slate-900">Distribusi Soal per Kelas (1–6 SD)</h3>
+                    <p class="text-[11px] text-slate-400">Kombinasi Bank Soal Guru & Generator Otomatis</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold text-slate-600">Kurikulum Merdeka</span>
+                </div>
+                <div class="h-52">
+                  <canvas id="gradeActivityBarChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- BOTTOM ROW: KANBAN MATCH BOARD (FlowTask Kanban Board Equivalent) -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-soft">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <div class="w-6 h-6 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+                    <i data-lucide="kanban" class="w-3.5 h-3.5"></i>
+                  </div>
+                  <h3 class="font-bold text-sm text-slate-900">Papan Status Arena Multiplayer</h3>
+                </div>
+                <button onclick="navigateTo('arena')" class="text-xs font-bold text-brand-600 hover:underline">Buka Lobi Penuh →</button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                <!-- Column 1: Menunggu Pemain -->
+                <div class="bg-slate-50/90 p-3.5 rounded-2xl border border-slate-100">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold text-slate-700 flex items-center gap-2">
+                      Menunggu Pemain
+                      <span id="kanban-count-waiting" class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[11px]">0</span>
+                    </span>
+                  </div>
+                  <div id="kanban-col-waiting" class="space-y-2.5 min-h-[110px]"></div>
+                </div>
+
+                <!-- Column 2: Sedang Berlangsung -->
+                <div class="bg-blue-50/60 p-3.5 rounded-2xl border border-blue-100/70">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold text-brand-700 flex items-center gap-2">
+                      Sedang Berlangsung
+                      <span id="kanban-count-playing" class="px-2 py-0.5 rounded-md bg-blue-100 text-brand-700 text-[11px]">0</span>
+                    </span>
+                  </div>
+                  <div id="kanban-col-playing" class="space-y-2.5 min-h-[110px]"></div>
+                </div>
+
+                <!-- Column 3: Evaluasi -->
+                <div class="bg-amber-50/60 p-3.5 rounded-2xl border border-amber-100/70">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold text-amber-800 flex items-center gap-2">
+                      Siap Tantangan
+                      <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px]">6 Kelas</span>
+                    </span>
+                  </div>
+                  <div class="space-y-2.5">
+                    <div class="bg-white p-3 rounded-xl border border-amber-100 shadow-2xs">
+                      <span class="inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[10px] font-bold mb-1">Kelas 1–3</span>
+                      <p class="text-xs font-bold text-slate-800">Berhitung Cepat & Bangun Datar</p>
+                      <p class="text-[11px] text-slate-400 mt-1">15 detik / soal</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-amber-100 shadow-2xs">
+                      <span class="inline-block px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 text-[10px] font-bold mb-1">Kelas 4–6</span>
+                      <p class="text-xs font-bold text-slate-800">Pecahan, KPK/FPB & Volume</p>
+                      <p class="text-[11px] text-slate-400 mt-1">20 detik / soal</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Column 4: Selesai -->
+                <div class="bg-emerald-50/60 p-3.5 rounded-2xl border border-emerald-100/70">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold text-emerald-800 flex items-center gap-2">
+                      Pertandingan Selesai
+                      <span id="kanban-count-finished" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px]">0</span>
+                    </span>
+                  </div>
+                  <div id="kanban-col-finished" class="space-y-2.5 min-h-[110px]"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- PAGE 2: MULTIPLAYER ARENA (LOBBY, LIVE GAMEPLAY & PODIUM)       -->
+          <!-- =============================================================== -->
+          <section id="page-arena" class="page-section hidden space-y-6 fade-in">
+            
+            <!-- SUB-VIEW 2A: LOBBY BROWSER & JOIN PIN -->
+            <div id="arena-browser-view" class="space-y-6">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-soft">
+                <div>
+                  <h2 class="text-xl font-extrabold text-slate-900">Arena Pertandingan Multiplayer</h2>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Masukkan Kode PIN 6-digit dari guru atau pilih room yang sedang terbuka di bawah.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+                    <input type="text" id="arena-pin-input" maxlength="6" placeholder="PIN 6 DIGIT"
+                      class="w-32 px-3 py-1.5 bg-transparent text-sm font-extrabold tracking-widest text-center uppercase outline-none" />
+                    <button onclick="joinRoomByPinInput()" class="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
+                      Gabung
+                    </button>
+                  </div>
+                  <button id="btn-arena-create-room" onclick="openCreateRoomModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Buat Room Baru</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Active Rooms Grid -->
+              <div>
+                <h3 class="text-sm font-bold text-slate-700 mb-3">Daftar Room Tersedia (Real-Time)</h3>
+                <div id="arena-rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <!-- Rendered dynamically from Firestore -->
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB-VIEW 2B: ACTIVE ROOM (WAITING LOBBY / LIVE BATTLE / PODIUM) -->
+            <div id="arena-active-room-view" class="hidden space-y-5">
+              <!-- Room Top Bar -->
+              <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <div class="px-4 py-2.5 rounded-2xl bg-brand-600 text-white text-center shadow-md shadow-brand-600/20">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-blue-100">PIN ROOM</span>
+                    <span id="active-room-code" class="text-xl font-extrabold tracking-widest">000000</span>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h3 id="active-room-title" class="text-lg font-extrabold text-slate-900">Nama Pertandingan</h3>
+                      <span id="active-room-grade-badge" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-brand-600 text-xs font-bold">Kelas 1</span>
+                    </div>
+                    <p id="active-room-subtitle" class="text-xs text-slate-500 mt-0.5">Host: Guru • Topik: Campuran</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <button onclick="copyRoomPin()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>Salin PIN</span>
+                  </button>
+                  <button onclick="leaveActiveRoom()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Keluar Room</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- STATE 1: WAITING LOBBY -->
+              <div id="room-state-waiting" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-100 shadow-soft">
+                  <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-extrabold text-base text-slate-900">
+                      Pemain di Lobi (<span id="lobby-player-count">0</span>)
+                    </h4>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
+                      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                      Menunggu dimulai...
+                    </span>
+                  </div>
+                  <div id="lobby-players-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 min-h-[180px]">
+                    <!-- Real-time players in lobby -->
+                  </div>
+                </div>
+
+                <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-soft flex flex-col justify-between">
+                  <div>
+                    <h4 class="font-extrabold text-base text-slate-900 mb-2">Aturan Pertandingan</h4>
+                    <ul class="space-y-2.5 text-xs text-slate-600 mt-4">
+                      <li class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-blue-50 text-brand-600 flex items-center justify-center font-bold">1</span>
+                        <span>Jawab lebih cepat untuk mendapatkan bonus kecepatan hingga <strong>+500 poin</strong>!</span>
+                      </li>
+                      <li class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">2</span>
+                        <span>Jawaban benar beruntun mengaktifkan <strong>Streak Bonus</strong>.</span>
+                      </li>
+                      <li class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold">3</span>
+                        <span>Papan peringkat di samping diperbarui secara langsung.</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div id="host-waiting-controls" class="mt-6 pt-4 border-t border-slate-100 hidden">
+                    <button onclick="startMultiplayerMatch()" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2 pulse-ring">
+                      <i data-lucide="play" class="w-4 h-4"></i>
+                      <span>Mulai Pertandingan Sekarang!</span>
+                    </button>
+                  </div>
+                  <div id="student-waiting-notice" class="mt-6 p-3.5 rounded-xl bg-brand-50 text-brand-700 text-xs font-semibold text-center">
+                    Menunggu Guru / Host menekan tombol Mulai...
+                  </div>
+                </div>
+              </div>
+
+              <!-- STATE 2: LIVE GAMEPLAY ARENA -->
+              <div id="room-state-playing" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Question & Options Card (8 Cols) -->
+                <div class="lg:col-span-8 bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-soft flex flex-col justify-between">
+                  <div>
+                    <!-- Progress & Timer Header -->
+                    <div class="flex items-center justify-between gap-4 mb-4">
+                      <span id="battle-q-counter" class="px-3 py-1 rounded-xl bg-brand-50 text-brand-600 text-xs font-extrabold">
+                        Soal 1 / 10
+                      </span>
+                      <div class="flex items-center gap-2">
+                        <span id="battle-streak-badge" class="hidden px-2.5 py-1 rounded-xl bg-amber-100 text-amber-700 text-xs font-extrabold">
+                          🔥 Streak x2
+                        </span>
+                        <div class="px-3.5 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1.5">
+                          <i data-lucide="timer" class="w-3.5 h-3.5 text-amber-400"></i>
+                          <span id="battle-timer-text">15s</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Timer Progress Bar -->
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-6">
+                      <div id="battle-timer-bar" class="h-full bg-brand-600 transition-all duration-300" style="width: 100%"></div>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 text-center mb-6">
+                      <span id="battle-q-topic" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Operasi Bilangan</span>
+                      <h3 id="battle-q-text" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">
+                        12 + 15 = ...
+                      </h3>
+                    </div>
+
+                    <!-- 4 Multiple Choice Buttons -->
+                    <div id="battle-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <!-- Options rendered dynamically -->
+                    </div>
+                  </div>
+
+                  <!-- Host Next / Finish Controls -->
+                  <div id="host-playing-controls" class="hidden mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs text-slate-500">Kontrol Host / Guru:</span>
+                    <div class="flex items-center gap-2">
+                      <button onclick="advanceRoomQuestion()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
+                        Soal Berikutnya →
+                      </button>
+                      <button onclick="finishMultiplayerMatch()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                        Selesaikan Pertandingan
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Real-time Live Leaderboard Sidebar (4 Cols) -->
+                <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex flex-col">
+                  <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                      <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+                      <span>Klasemen Langsung</span>
+                    </h4>
+                    <span class="text-[11px] font-semibold text-emerald-600">Live Sync</span>
+                  </div>
+                  <div id="battle-live-leaderboard" class="space-y-2.5 flex-1 overflow-y-auto max-h-[420px]">
+                    <!-- Real-time sorted players -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- STATE 3: PODIUM & MATCH RESULTS -->
+              <div id="room-state-finished" class="hidden bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-soft space-y-6">
+                <div class="text-center max-w-lg mx-auto">
+                  <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-extrabold mb-2">
+                    🎉 PERTANDINGAN SELESAI
+                  </span>
+                  <h3 class="text-2xl font-extrabold text-slate-900">Podium Juara MathArena</h3>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-1">Selamat kepada seluruh peserta yang telah menyelesaikan tantangan matematika!</p>
+                </div>
+
+                <!-- Top 3 Podium -->
+                <div id="podium-container" class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-2">
+                  <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Full Match Results Table -->
+                <div class="overflow-x-auto border border-slate-100 rounded-2xl">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-100">
+                        <th class="py-3 px-4">Peringkat</th>
+                        <th class="py-3 px-4">Pemain</th>
+                        <th class="py-3 px-4">Kelas</th>
+                        <th class="py-3 px-4">Benar</th>
+                        <th class="py-3 px-4">Salah</th>
+                        <th class="py-3 px-4 text-right">Total Skor</th>
+                      </tr>
+                    </thead>
+                    <tbody id="finished-results-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                  </table>
+                </div>
+
+                <div class="flex justify-center gap-3">
+                  <button onclick="exportCurrentMatchCSV()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Unduh Rekap CSV</span>
+                  </button>
+                  <button onclick="leaveActiveRoom()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+                    Kembali ke Daftar Arena
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- PAGE 3: SOLO PRACTICE BY GRADE (KELAS 1 - 6 SD)                 -->
+          <!-- =============================================================== -->
+          <section id="page-practice" class="page-section hidden space-y-6 fade-in">
+            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Latihan Mandiri Kurikulum SD (Kelas 1–6)</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pilih jenjang kelas untuk berlatih soal matematika interaktif tanpa batas & kumpulkan XP!</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="practice-grade-select" onchange="startSoloPractice()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 outline-none">
+                  <option value="1">Kelas 1 SD</option>
+                  <option value="2">Kelas 2 SD</option>
+                  <option value="3">Kelas 3 SD</option>
+                  <option value="4">Kelas 4 SD</option>
+                  <option value="5">Kelas 5 SD</option>
+                  <option value="6">Kelas 6 SD</option>
+                </select>
+                <button onclick="startSoloPractice()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+                  Soal Baru
+                </button>
+              </div>
+            </div>
+
+            <!-- Grade Quick Selector Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="practice-grade-cards">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- Solo Question Card -->
+            <div class="max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-soft">
+              <div class="flex items-center justify-between mb-4">
+                <span id="solo-badge-grade" class="px-3 py-1 rounded-xl bg-blue-50 text-brand-600 text-xs font-extrabold">Kelas 1 SD</span>
+                <span class="text-xs font-bold text-emerald-600">Skor Sesi: <span id="solo-session-score">0</span> XP</span>
+              </div>
+              <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 text-center mb-6">
+                <span id="solo-topic-label" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Penjumlahan</span>
+                <h3 id="solo-question-text" class="text-2xl sm:text-3xl font-extrabold text-slate-900">8 + 7 = ...</h3>
+              </div>
+              <div id="solo-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+              <div id="solo-feedback-box" class="hidden mt-5 p-4 rounded-xl text-xs font-bold text-center"></div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- PAGE 4: QUESTION BANK CRUD (GURU & KATALOG KURIKULUM)           -->
+          <!-- =============================================================== -->
+          <section id="page-questions" class="page-section hidden space-y-6 fade-in">
+            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Bank Soal Matematika Kelas 1–6</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Kelola soal kustom untuk digunakan di dalam Room Multiplayer.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <select id="filter-question-grade" onchange="renderQuestionsTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none">
+                  <option value="all">Semua Kelas (1–6)</option>
+                  <option value="1">Kelas 1 SD</option>
+                  <option value="2">Kelas 2 SD</option>
+                  <option value="3">Kelas 3 SD</option>
+                  <option value="4">Kelas 4 SD</option>
+                  <option value="5">Kelas 5 SD</option>
+                  <option value="6">Kelas 6 SD</option>
+                </select>
+                <button id="btn-add-question" onclick="openQuestionModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Tambah Soal Baru</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Questions Table -->
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-soft overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500">
+                      <th class="py-3.5 px-5">Kelas</th>
+                      <th class="py-3.5 px-5">Topik</th>
+                      <th class="py-3.5 px-5">Pertanyaan</th>
+                      <th class="py-3.5 px-5">Kunci Jawaban</th>
+                      <th class="py-3.5 px-5 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="questions-table-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                    <!-- Rendered dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- PAGE 5: GLOBAL LEADERBOARD                                      -->
+          <!-- =============================================================== -->
+          <section id="page-leaderboard" class="page-section hidden space-y-6 fade-in">
+            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Papan Peringkat Nasional MathArena SD</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Akumulasi poin XP tertinggi dari seluruh arena multiplayer dan latihan mandiri.</p>
+              </div>
+              <select id="leaderboard-grade-filter" onchange="renderGlobalLeaderboard()" class="px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none">
+                <option value="all">Semua Jenjang Kelas</option>
+                <option value="1">Kelas 1 SD</option>
+                <option value="2">Kelas 2 SD</option>
+                <option value="3">Kelas 3 SD</option>
+                <option value="4">Kelas 4 SD</option>
+                <option value="5">Kelas 5 SD</option>
+                <option value="6">Kelas 6 SD</option>
+              </select>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-soft overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500">
+                      <th class="py-3.5 px-5">Peringkat</th>
+                      <th class="py-3.5 px-5">Nama Siswa</th>
+                      <th class="py-3.5 px-5">Kelas</th>
+                      <th class="py-3.5 px-5">Pertandingan</th>
+                      <th class="py-3.5 px-5 text-right">Total Poin XP</th>
+                    </tr>
+                  </thead>
+                  <tbody id="global-leaderboard-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- PAGE 6: REPORTS & EXPORT                                        -->
+          <!-- =============================================================== -->
+          <section id="page-reports" class="page-section hidden space-y-6 fade-in">
+            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Laporan & Rekapitulasi Nilai Pertandingan</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Riwayat seluruh sesi arena matematika dan ekspor data ke format CSV / Cetak.</p>
+              </div>
+              <div class="flex items-center gap-2.5 no-print">
+                <button onclick="exportAllRoomsCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Unduh Semua (CSV)</span>
+                </button>
+                <button onclick="window.print()" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="printer" class="w-4 h-4"></i>
+                  <span>Cetak Laporan</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-soft overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500">
+                      <th class="py-3.5 px-5">Kode PIN</th>
+                      <th class="py-3.5 px-5">Judul Pertandingan</th>
+                      <th class="py-3.5 px-5">Kelas</th>
+                      <th class="py-3.5 px-5">Topik</th>
+                      <th class="py-3.5 px-5">Status</th>
+                      <th class="py-3.5 px-5 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reports-rooms-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS (Create Room, Add/Edit Question, Confirm Delete, Firebase)     -->
+  <!-- ===================================================================== -->
+
+  <!-- MODAL 1: CREATE MULTIPLAYER ROOM -->
+  <div id="create-room-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 fade-in">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-lg font-extrabold text-slate-900">Buat Room Multiplayer Baru</h3>
+        <button onclick="closeModal('create-room-modal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleCreateRoom(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Pertandingan</label>
+          <input type="text" id="room-title-input" required placeholder="Contoh: Kuis Cepat Matematika Kelas 4A"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 text-sm font-semibold outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jenjang Kelas</label>
+            <select id="room-grade-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none">
+              <option value="1">Kelas 1 SD</option>
+              <option value="2">Kelas 2 SD</option>
+              <option value="3">Kelas 3 SD</option>
+              <option value="4">Kelas 4 SD</option>
+              <option value="5">Kelas 5 SD</option>
+              <option value="6">Kelas 6 SD</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jumlah Soal</label>
+            <select id="room-count-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none">
+              <option value="5">5 Soal</option>
+              <option value="10" selected>10 Soal</option>
+              <option value="15">15 Soal</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Sumber Soal</label>
+            <select id="room-source-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none">
+              <option value="mixed">Campuran (Bank + Auto)</option>
+              <option value="auto">Smart Generator Otomatis</option>
+              <option value="bank">Hanya Bank Soal Guru</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Waktu / Soal</label>
+            <select id="room-duration-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none">
+              <option value="10">10 Detik</option>
+              <option value="15" selected>15 Detik</option>
+              <option value="20">20 Detik</option>
+              <option value="30">30 Detik</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('create-room-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md">Buat & Buka Lobi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD / EDIT QUESTION -->
+  <div id="question-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 fade-in">
+      <div class="flex items-center justify-between mb-5">
+        <h3 id="question-modal-title" class="text-lg font-extrabold text-slate-900">Tambah Soal Matematika</h3>
+        <button onclick="closeModal('question-modal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleSaveQuestion(event)" class="space-y-3.5">
+        <input type="hidden" id="edit-question-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kelas</label>
+            <select id="q-grade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none">
+              <option value="1">Kelas 1 SD</option>
+              <option value="2">Kelas 2 SD</option>
+              <option value="3">Kelas 3 SD</option>
+              <option value="4">Kelas 4 SD</option>
+              <option value="5">Kelas 5 SD</option>
+              <option value="6">Kelas 6 SD</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Topik Materi</label>
+            <input type="text" id="q-topic" required placeholder="Contoh: Pecahan / Perkalian"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Teks Pertanyaan</label>
+          <textarea id="q-text" rows="2" required placeholder="Tuliskan soal matematika di sini..."
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 text-sm font-semibold outline-none"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Opsi A</label>
+            <input type="text" id="q-opt-0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Opsi B</label>
+            <input type="text" id="q-opt-1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Opsi C</label>
+            <input type="text" id="q-opt-2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Opsi D</label>
+            <input type="text" id="q-opt-3" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kunci Jawaban Benar</label>
+          <select id="q-correct" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-emerald-50 text-emerald-800 text-sm font-bold outline-none">
+            <option value="0">Opsi A</option>
+            <option value="1">Opsi B</option>
+            <option value="2">Opsi C</option>
+            <option value="3">Opsi D</option>
+          </select>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('question-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Simpan Soal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CONFIRMATION MODAL (No window.confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h4 id="confirm-modal-title" class="text-base font-extrabold text-slate-900">Konfirmasi Hapus</h4>
+      <p id="confirm-modal-desc" class="text-xs text-slate-500 mt-1.5 leading-relaxed">Apakah Anda yakin ingin menghapus data ini?</p>
+      <div class="grid grid-cols-2 gap-2.5 mt-5">
+        <button onclick="closeModal('confirm-modal')" class="py-2.5 px-4 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Batal</button>
+        <button id="confirm-modal-yes-btn" class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: FIREBASE CONFIG OVERRIDE -->
+  <div id="firebase-config-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-slate-900">Konfigurasi Firebase Project</h3>
+        <button onclick="closeModal('firebase-config-modal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-3">
+        Konfigurasi proyek <strong>matharena-sd</strong> sudah terpasang secara default. Jika ingin mengganti ke proyek lain, tempel JSON <code>firebaseConfig</code> di bawah:
+      </p>
+      <textarea id="firebase-config-textarea" rows="6" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-mono text-xs outline-none"></textarea>
+      <div class="flex items-center justify-between mt-4">
+        <button onclick="resetFirebaseConfig()" class="text-xs font-bold text-rose-600 hover:underline">Reset ke Default (matharena-sd)</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('firebase-config-modal')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold">Batal</button>
+          <button onclick="saveCustomFirebaseConfig()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Simpan & Muat Ulang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT MODULAR APPLICATION (FIREBASE v10 + MATH ENGINE + UI)      -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    // 3. FIREBASE CONFIGURATION & IMPORTS
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { 
+      getAuth, 
+      signInAnonymously, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { 
+      getFirestore, 
+      collection, 
+      doc, 
+      setDoc, 
+      getDoc, 
+      getDocs, 
+      addDoc, 
+      updateDoc, 
+      deleteDoc, 
+      onSnapshot, 
+      query, 
+      where, 
+      orderBy, 
+      serverTimestamp,
+      increment
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Default Firebase Config (matharena-sd)
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBdqQpMDpBB5y4MeV7RLf3Aooo_G5e-2Yg",
+      authDomain: "matharena-sd.firebaseapp.com",
+      projectId: "matharena-sd",
+      storageBucket: "matharena-sd.firebasestorage.app",
+      messagingSenderId: "55209115431",
+      appId: "1:55209115431:web:8ef1a591f35c7f44c87302",
+      measurementId: "G-Y1PMLY8CKM"
+    };
+
+    function getActiveFirebaseConfig() {
+      try {
+        const saved = localStorage.getItem('matharena_firebase_config');
+        if (saved) return JSON.parse(saved);
+      } catch (e) { /* fallback to default */ }
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    const activeConfig = getActiveFirebaseConfig();
+    document.getElementById('firebase-config-textarea').value = JSON.stringify(activeConfig, null, 2);
+
+    const app = initializeApp(activeConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // 7. APPLICATION STATE
+    const AVATARS = ['🦊', '🐼', '🦁', '🐯', '🐸', '🐵', '🦄', '🐨', '🐙', '🦉', '🚀', '🤖'];
+    const GRADE_INFO = {
+      1: { name: 'Kelas 1 SD', topic: 'Bilangan 1–20 & Hitung Dasar', color: 'bg-blue-500', soft: 'bg-blue-50 text-brand-600' },
+      2: { name: 'Kelas 2 SD', topic: 'Bilangan 100 & Perkalian Dasar', color: 'bg-purple-500', soft: 'bg-purple-50 text-purple-600' },
+      3: { name: 'Kelas 3 SD', topic: 'Perkalian, Pembagian & Pecahan', color: 'bg-emerald-500', soft: 'bg-emerald-50 text-emerald-600' },
+      4: { name: 'Kelas 4 SD', topic: 'KPK, FPB & Keliling/Luas', color: 'bg-amber-500', soft: 'bg-amber-50 text-amber-600' },
+      5: { name: 'Kelas 5 SD', topic: 'Pecahan Campuran, Desimal & Volume', color: 'bg-indigo-500', soft: 'bg-indigo-50 text-indigo-600' },
+      6: { name: 'Kelas 6 SD', topic: 'Bilangan Bulat & Lingkaran', color: 'bg-rose-500', soft: 'bg-rose-50 text-rose-600' }
+    };
+
+    const state = {
+      user: null,
+      profile: null,
+      selectedAvatar: '🦊',
+      rooms: [],
+      questions: [],
+      usersList: [],
+      activeRoomCode: null,
+      activeRoomData: null,
+      activeRoomPlayers: [],
+      unsubRoom: null,
+      unsubPlayers: null,
+      questionTimerInterval: null,
+      timeLeft: 15,
+      answeredCurrentQuestion: false,
+      soloScore: 0,
+      soloCurrentQuestion: null,
+      donutChart: null,
+      barChart: null
+    };
+
+    // =========================================================================
+    // SMART MATH GENERATOR ENGINE (KURIKULUM KELAS 1 - 6 SD)
+    // =========================================================================
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateNumericOptions(correctVal, step = 1) {
+      const set = new Set([String(correctVal)]);
+      while (set.size < 4) {
+        const offset = randInt(1, 5) * step * (Math.random() > 0.5 ? 1 : -1);
+        const candidate = Number(correctVal) + offset;
+        if (candidate >= 0 || Number(correctVal) < 0) {
+          set.add(String(candidate));
+        }
+      }
+      const options = shuffleArray([...set]);
+      return { options, correctIndex: options.indexOf(String(correctVal)) };
+    }
+
+    function generateCurriculumQuestion(grade) {
+      const g = Number(grade) || 1;
+      let questionText = '';
+      let topic = '';
+      let options = [];
+      let correctIndex = 0;
+
+      if (g === 1) {
+        // Kelas 1: Penjumlahan & pengurangan 1-20
+        const isAdd = Math.random() > 0.4;
+        if (isAdd) {
+          const a = randInt(2, 12);
+          const b = randInt(1, 8);
+          topic = 'Penjumlahan Kelas 1';
+          questionText = `${a} + ${b} = ...`;
+          ({ options, correctIndex } = generateNumericOptions(a + b, 1));
+        } else {
+          const a = randInt(8, 20);
+          const b = randInt(1, a - 1);
+          topic = 'Pengurangan Kelas 1';
+          questionText = `${a} - ${b} = ...`;
+          ({ options, correctIndex } = generateNumericOptions(a - b, 1));
+        }
+      } else if (g === 2) {
+        // Kelas 2: Operasi hingga 100 & perkalian 1-5
+        const mode = randInt(1, 3);
+        if (mode === 1) {
+          const a = randInt(15, 55);
+          const b = randInt(10, 40);
+          topic = 'Penjumlahan Bilangan';
+          questionText = `${a} + ${b} = ...`;
+          ({ options, correctIndex } = generateNumericOptions(a + b, 2));
+        } else if (mode === 2) {
+          const a = randInt(2, 5);
+          const b = randInt(2, 9);
+          topic = 'Perkalian Dasar';
+          questionText = `${a} × ${b} = ...`;
+          ({ options, correctIndex } = generateNumericOptions(a * b, 2));
+        } else {
+          const jam = randInt(1, 5);
+          topic = 'Pengukuran Waktu';
+          questionText = `${jam} jam = ... menit`;
+          ({ options, correctIndex } = generateNumericOptions(jam * 60, 10));
+        }
+      } else if (g === 3) {
+        // Kelas 3: Perkalian & Pembagian hingga 100, Keliling Persegi
+        const mode = randInt(1, 3);
+        if (mode === 1) {
+          const a = randInt(6, 12);
+          const b = randInt(4, 9);
+          topic = 'Perkalian Bilangan';
+          questionText = `${a} × ${b} = ...`;
+          ({ options, correctIndex } = generateNumericOptions(a * b, 3));
+        } else if (mode === 2) {
+          const b = randInt(3, 9);
+          const ans = randInt(4, 12);
+          topic = 'Pembagian Bilangan';
+          questionText = `${b * ans} ÷ ${b} = ...`;
+          ({ options, correctIndex } = generateNumericOptions(ans, 1));
+        } else {
+          const s = randInt(4, 15);
+          topic = 'Keliling Persegi';
+          questionText = `Keliling persegi dengan sisi ${s} cm adalah ... cm`;
+          ({ options, correctIndex } = generateNumericOptions(4 * s, 4));
+        }
+      } else if (g === 4) {
+        // Kelas 4: KPK/FPB sederhana, Luas Persegi Panjang, Sudut
+        const mode = randInt(1, 3);
+        if (mode === 1) {
+          const p = randInt(6, 15);
+          const l = randInt(4, 10);
+          topic = 'Luas Bangun Datar';
+          questionText = `Luas persegi panjang (p = ${p} cm, l = ${l} cm) adalah ... cm²`;
+          ({ options, correctIndex } = generateNumericOptions(p * l, 4));
+        } else if (mode === 2) {
+          const pairs = [
+            { q: 'KPK dari 4 dan 6 adalah ...', a: 12 },
+            { q: 'FPB dari 12 dan 18 adalah ...', a: 6 },
+            { q: 'KPK dari 3 dan 5 adalah ...', a: 15 },
+            { q: 'FPB dari 16 dan 24 adalah ...', a: 8 },
+            { q: 'KPK dari 6 dan 8 adalah ...', a: 24 }
+          ];
+          const pick = pairs[randInt(0, pairs.length - 1)];
+          topic = 'KPK dan FPB';
+          questionText = pick.q;
+          ({ options, correctIndex } = generateNumericOptions(pick.a, 2));
+        } else {
+          const a = randInt(12, 25);
+          const b = randInt(11, 19);
+          topic = 'Operasi Hitung Campuran';
+          questionText = `(${a} + ${b}) × 2 = ...`;
+          ({ options, correctIndex } = generateNumericOptions((a + b) * 2, 2));
+        }
+      } else if (g === 5) {
+        // Kelas 5: Persen, Desimal & Volume Kubus/Balok
+        const mode = randInt(1, 3);
+        if (mode === 1) {
+          const s = randInt(3, 9);
+          topic = 'Volume Kubus';
+          questionText = `Volume kubus dengan panjang rusuk ${s} cm adalah ... cm³`;
+          ({ options, correctIndex } = generateNumericOptions(s * s * s, 9));
+        } else if (mode === 2) {
+          const persen = [10, 20, 25, 50][randInt(0, 3)];
+          const total = [100, 200, 400, 500][randInt(0, 3)];
+          topic = 'Persentase';
+          questionText = `${persen}% dari ${total} adalah ...`;
+          ({ options, correctIndex } = generateNumericOptions((persen / 100) * total, 5));
+        } else {
+          const p = randInt(5, 10);
+          const l = randInt(3, 6);
+          const t = randInt(2, 5);
+          topic = 'Volume Balok';
+          questionText = `Volume balok (${p} × ${l} × ${t} cm) adalah ... cm³`;
+          ({ options, correctIndex } = generateNumericOptions(p * l * t, 10));
+        }
+      } else {
+        // Kelas 6: Bilangan Bulat Negatif, Lingkaran & Rata-rata
+        const mode = randInt(1, 3);
+        if (mode === 1) {
+          const a = randInt(-15, -3);
+          const b = randInt(5, 20);
+          topic = 'Bilangan Bulat';
+          questionText = `${a} + ${b} = ...`;
+          ({ options, correctIndex } = generateNumericOptions(a + b, 1));
+        } else if (mode === 2) {
+          const r = [7, 14, 21][randInt(0, 2)];
+          topic = 'Keliling Lingkaran (π = 22/7)';
+          questionText = `Keliling lingkaran dengan jari-jari ${r} cm adalah ... cm`;
+          ({ options, correctIndex } = generateNumericOptions(2 * (22 / 7) * r, 11));
+        } else {
+          const x = randInt(6, 9);
+          const arr = [x - 1, x, x + 1, x + 2, x - 2];
+          topic = 'Statistika (Rata-rata)';
+          questionText = `Rata-rata dari data ${arr.join(', ')} adalah ...`;
+          ({ options, correctIndex } = generateNumericOptions(x, 1));
+        }
+      }
+
+      return {
+        grade: g,
+        topic,
+        questionText,
+        options,
+        correctIndex
+      };
+    }
+
+    // =========================================================================
+    // UI HELPERS (TOAST, MODALS, NAVIGATION)
+    // =========================================================================
+    window.showToast = function(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white',
+        warning: 'bg-amber-500 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center justify-between gap-3 fade-in ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 3500);
+    };
+
+    window.openModal = function(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    };
+
+    window.closeModal = function(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    };
+
+    window.toggleMobileSidebar = function(show) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    };
+
+    window.navigateTo = function(pageId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        if (btn.dataset.nav === pageId) {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-brand-50 text-brand-600 transition';
+        } else {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition';
+        }
+      });
+
+      toggleMobileSidebar(false);
+
+      if (pageId === 'practice' && !state.soloCurrentQuestion) {
+        startSoloPractice();
+      }
+    };
+
+    window.switchAuthTab = function(tab) {
+      const btnStudent = document.getElementById('tab-btn-student');
+      const btnTeacher = document.getElementById('tab-btn-teacher');
+      const formStudent = document.getElementById('form-student-login');
+      const formTeacher = document.getElementById('form-teacher-container');
+
+      if (tab === 'student') {
+        btnStudent.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-brand-600 shadow-sm flex items-center justify-center gap-2';
+        btnTeacher.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2';
+        formStudent.classList.remove('hidden');
+        formTeacher.classList.add('hidden');
+      } else {
+        btnTeacher.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-brand-600 shadow-sm flex items-center justify-center gap-2';
+        btnStudent.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2';
+        formTeacher.classList.remove('hidden');
+        formStudent.classList.add('hidden');
+      }
+    };
+
+    // =========================================================================
+    // 4. AUTHENTICATION HANDLERS
+    // =========================================================================
+    window.handleStudentEntry = async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('student-name').value.trim();
+      const grade = Number(document.getElementById('student-grade').value);
+      const pin = document.getElementById('student-pin').value.trim();
+
+      if (!name) return showToast('Silakan masukkan nama panggilanmu!', 'warning');
+
+      try {
+        const cred = await signInAnonymously(auth);
+        const uid = cred.user.uid;
+        const userDocRef = doc(db, 'users', uid);
+        const profileData = {
+          uid,
+          name,
+          email: null,
+          role: 'student',
+          grade,
+          avatar: state.selectedAvatar,
+          totalScore: 0,
+          gamesPlayed: 0,
+          createdAt: serverTimestamp()
+        };
+        await setDoc(userDocRef, profileData, { merge: true });
+        state.profile = profileData;
+
+        showToast(`Selamat datang, ${name}!`, 'success');
+        if (pin && pin.length === 6) {
+          setTimeout(() => joinRoom(pin), 400);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal masuk: Pastikan Anonymous Auth aktif di Firebase Console.', 'error');
+      }
+    };
+
+    window.handleTeacherEmailAuth = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('teacher-email').value.trim();
+      const password = document.getElementById('teacher-password').value;
+      const isRegister = document.getElementById('teacher-is-register').checked;
+
+      try {
+        let cred;
+        if (isRegister) {
+          cred = await createUserWithEmailAndPassword(auth, email, password);
+        } else {
+          cred = await signInWithEmailAndPassword(auth, email, password);
+        }
+
+        const uid = cred.user.uid;
+        const userRef = doc(db, 'users', uid);
+        const snap = await getDoc(userRef);
+
+        if (!snap.exists()) {
+          const teacherProfile = {
+            uid,
+            name: email.split('@')[0],
+            email,
+            role: 'teacher',
+            grade: null,
+            avatar: '👨‍🏫',
+            totalScore: 0,
+            gamesPlayed: 0,
+            createdAt: serverTimestamp()
+          };
+          await setDoc(userRef, teacherProfile);
+          state.profile = teacherProfile;
+        } else {
+          state.profile = snap.data();
+        }
+        showToast('Berhasil masuk sebagai Guru!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(`Autentikasi gagal: ${err.message}`, 'error');
+      }
+    };
+
+    window.handleTeacherGoogleAuth = async function() {
+      try {
+        const provider = new GoogleAuthProvider();
+        const cred = await signInWithPopup(auth, provider);
+        const uid = cred.user.uid;
+        const userRef = doc(db, 'users', uid);
+        const snap = await getDoc(userRef);
+
+        if (!snap.exists()) {
+          const teacherProfile = {
+            uid,
+            name: cred.user.displayName || 'Guru MathArena',
+            email: cred.user.email,
+            role: 'teacher',
+            grade: null,
+            avatar: '👩‍🏫',
+            totalScore: 0,
+            gamesPlayed: 0,
+            createdAt: serverTimestamp()
+          };
+          await setDoc(userRef, teacherProfile);
+          state.profile = teacherProfile;
+        } else {
+          state.profile = snap.data();
+        }
+        showToast('Berhasil masuk dengan Akun Google!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(`Google Sign-In gagal: ${err.message}`, 'error');
+      }
+    };
+
+    window.handleLogout = async function() {
+      if (state.unsubRoom) state.unsubRoom();
+      if (state.unsubPlayers) state.unsubPlayers();
+      clearInterval(state.questionTimerInterval);
+      await signOut(auth);
+      state.user = null;
+      state.profile = null;
+      state.activeRoomCode = null;
+      showToast('Anda telah keluar dari sesi.', 'info');
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        state.user = user;
+        if (!state.profile) {
+          const snap = await getDoc(doc(db, 'users', user.uid));
+          if (snap.exists()) {
+            state.profile = snap.data();
+          } else {
+            state.profile = {
+              uid: user.uid,
+              name: user.displayName || 'Peserta SD',
+              role: user.isAnonymous ? 'student' : 'teacher',
+              grade: 1,
+              avatar: user.isAnonymous ? '🦊' : '👨‍🏫',
+              totalScore: 0,
+              gamesPlayed: 0
+            };
+          }
+        }
+        enterAppShell();
+      } else {
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+      }
+    });
+
+    function enterAppShell() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const p = state.profile;
+      const isTeacher = p.role === 'teacher';
+
+      document.getElementById('header-avatar').textContent = p.avatar || (isTeacher ? '👨‍🏫' : '🦊');
+      document.getElementById('header-user-name').textContent = p.name;
+      document.getElementById('header-user-role').textContent = isTeacher ? 'Guru / Host Room' : `Siswa • Kelas ${p.grade || 1} SD`;
+      document.getElementById('dashboard-greeting').textContent = `Halo, ${p.name}! 👋`;
+      document.getElementById('kpi-xp').textContent = p.totalScore || 0;
+
+      // Role-based UI Adjustments
+      document.getElementById('btn-hero-create-room').style.display = isTeacher ? 'inline-flex' : 'none';
+      document.getElementById('btn-arena-create-room').style.display = isTeacher ? 'inline-flex' : 'none';
+      document.getElementById('btn-add-question').style.display = isTeacher ? 'inline-flex' : 'none';
+      document.getElementById('sidebar-cta-label').textContent = isTeacher ? 'Buat Room Baru' : 'Gabung Arena PIN';
+
+      if (!isTeacher && p.grade) {
+        document.getElementById('practice-grade-select').value = String(p.grade);
+      }
+
+      initRealtimeListeners();
+      renderDashboardCharts();
+    }
+
+    window.handleQuickArenaCTA = function() {
+      if (state.profile?.role === 'teacher') {
+        openCreateRoomModal();
+      } else {
+        navigateTo('arena');
+      }
+    };
+
+    // =========================================================================
+    // 5. REAL-TIME FIRESTORE LISTENERS (ROOMS, QUESTIONS, USERS)
+    // =========================================================================
+    function initRealtimeListeners() {
+      // Listen to Rooms
+      const roomsQuery = query(collection(db, 'rooms'), orderBy('createdAt', 'desc'));
+      onSnapshot(roomsQuery, (snapshot) => {
+        state.rooms = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateRoomsUI();
+      }, (err) => {
+        console.warn('Firestore rooms listener error:', err);
+      });
+
+      // Listen to Questions
+      const questionsQuery = query(collection(db, 'questions'), orderBy('createdAt', 'desc'));
+      onSnapshot(questionsQuery, (snapshot) => {
+        state.questions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateQuestionsUI();
+      }, (err) => {
+        console.warn('Firestore questions listener error:', err);
+      });
+
+      // Listen to Users (Leaderboard & Online Players)
+      const usersQuery = query(collection(db, 'users'), orderBy('totalScore', 'desc'));
+      onSnapshot(usersQuery, (snapshot) => {
+        state.usersList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateUsersUI();
+      }, (err) => {
+        console.warn('Firestore users listener error:', err);
+      });
+    }
+
+    function updateRoomsUI() {
+      const waitingRooms = state.rooms.filter(r => r.status === 'waiting');
+      const playingRooms = state.rooms.filter(r => r.status === 'playing');
+      const finishedRooms = state.rooms.filter(r => r.status === 'finished');
+
+      document.getElementById('kpi-rooms').textContent = waitingRooms.length + playingRooms.length;
+      document.getElementById('live-rooms-badge').textContent = `${waitingRooms.length + playingRooms.length} Live`;
+
+      // Kanban Board Columns
+      document.getElementById('kanban-count-waiting').textContent = waitingRooms.length;
+      document.getElementById('kanban-count-playing').textContent = playingRooms.length;
+      document.getElementById('kanban-count-finished').textContent = finishedRooms.length;
+
+      document.getElementById('kanban-col-waiting').innerHTML = waitingRooms.length
+        ? waitingRooms.slice(0, 3).map(r => renderKanbanRoomCard(r, 'waiting')).join('')
+        : `<p class="text-[11px] text-slate-400 text-center py-6">Belum ada room menunggu</p>`;
+
+      document.getElementById('kanban-col-playing').innerHTML = playingRooms.length
+        ? playingRooms.slice(0, 3).map(r => renderKanbanRoomCard(r, 'playing')).join('')
+        : `<p class="text-[11px] text-slate-400 text-center py-6">Tidak ada pertandingan live</p>`;
+
+      document.getElementById('kanban-col-finished').innerHTML = finishedRooms.length
+        ? finishedRooms.slice(0, 3).map(r => renderKanbanRoomCard(r, 'finished')).join('')
+        : `<p class="text-[11px] text-slate-400 text-center py-6">Belum ada riwayat selesai</p>`;
+
+      // Upcoming Sessions List on Dashboard
+      const upcomingList = document.getElementById('upcoming-sessions-list');
+      const activeOrRecent = [...waitingRooms, ...playingRooms, ...finishedRooms].slice(0, 3);
+      upcomingList.innerHTML = activeOrRecent.length
+        ? activeOrRecent.map(r => `
+          <div onclick="joinRoom('${r.roomCode}')" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-100 transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full ${r.status === 'waiting' ? 'bg-emerald-500' : r.status === 'playing' ? 'bg-brand-600' : 'bg-slate-300'} shrink-0"></span>
+              <div class="truncate">
+                <p class="text-xs font-bold text-slate-800 truncate">${r.title}</p>
+                <p class="text-[11px] text-slate-400">PIN: ${r.roomCode} • Kelas ${r.grade} SD</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-brand-600 shrink-0">Masuk →</span>
+          </div>
+        `).join('')
+        : `<p class="text-xs text-slate-400 text-center py-4">Belum ada jadwal room dibuat.</p>`;
+
+      // Arena Browser Grid
+      const arenaGrid = document.getElementById('arena-rooms-grid');
+      arenaGrid.innerHTML = state.rooms.length
+        ? state.rooms.map(r => {
+            const statusBadge = r.status === 'waiting'
+              ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[11px] font-bold">Lobi Terbuka</span>'
+              : r.status === 'playing'
+              ? '<span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-brand-600 text-[11px] font-bold">Sedang Live</span>'
+              : '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">Selesai</span>';
+
+            return `
+              <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-soft flex flex-col justify-between hover:border-brand-200 transition">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="px-3 py-1 rounded-xl bg-slate-900 text-white font-extrabold text-xs tracking-widest">PIN: ${r.roomCode}</span>
+                    ${statusBadge}
+                  </div>
+                  <h4 class="font-extrabold text-base text-slate-900">${r.title}</h4>
+                  <p class="text-xs text-slate-500 mt-1">Kelas ${r.grade} SD • ${r.questions?.length || 10} Soal • ${r.questionDuration || 15}s/soal</p>
+                </div>
+                <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-[11px] font-semibold text-slate-400">Host: ${r.hostName || 'Guru'}</span>
+                  <button onclick="joinRoom('${r.roomCode}')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
+                    ${r.status === 'finished' ? 'Lihat Hasil' : 'Gabung Room'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="col-span-full bg-white p-10 rounded-2xl border border-slate-100 text-center">
+            <p class="text-sm font-bold text-slate-700">Belum ada Room Pertandingan</p>
+            <p class="text-xs text-slate-400 mt-1">Guru dapat membuat room baru atau siswa dapat bermain di menu Latihan Kelas 1–6.</p>
+          </div>`;
+
+      // Reports Table
+      const reportsBody = document.getElementById('reports-rooms-tbody');
+      reportsBody.innerHTML = state.rooms.length
+        ? state.rooms.map(r => `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3.5 px-5 font-extrabold text-brand-600">${r.roomCode}</td>
+            <td class="py-3.5 px-5 font-bold text-slate-800">${r.title}</td>
+            <td class="py-3.5 px-5">Kelas ${r.grade} SD</td>
+            <td class="py-3.5 px-5 text-slate-500">${r.questions?.length || 10} Soal</td>
+            <td class="py-3.5 px-5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${r.status === 'finished' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}">
+                ${r.status.toUpperCase()}
+              </span>
+            </td>
+            <td class="py-3.5 px-5 text-right">
+              <button onclick="joinRoom('${r.roomCode}')" class="text-xs font-bold text-brand-600 hover:underline">Buka Detail</button>
+            </td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Belum ada data pertandingan tercatat.</td></tr>`;
+    }
+
+    function renderKanbanRoomCard(room, type) {
+      const tagStyle = type === 'waiting'
+        ? 'bg-emerald-100 text-emerald-700'
+        : type === 'playing'
+        ? 'bg-blue-100 text-brand-700'
+        : 'bg-slate-200 text-slate-700';
+
+      return `
+        <div onclick="joinRoom('${room.roomCode}')" class="bg-white p-3.5 rounded-xl border border-slate-100 shadow-2xs hover:shadow-md cursor-pointer transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="px-2 py-0.5 rounded-md ${tagStyle} text-[10px] font-extrabold">PIN ${room.roomCode}</span>
+            <span class="text-[10px] font-bold text-slate-400">Kelas ${room.grade}</span>
+          </div>
+          <p class="text-xs font-bold text-slate-800 line-clamp-1">${room.title}</p>
+          <p class="text-[11px] text-slate-400 mt-1">Host: ${room.hostName || 'Guru'}</p>
+        </div>
+      `;
+    }
+
+    function updateQuestionsUI() {
+      document.getElementById('kpi-questions').textContent = state.questions.length + 60;
+      renderQuestionsTable();
+      updateBarChartData();
+    }
+
+    window.renderQuestionsTable = function() {
+      const filterGrade = document.getElementById('filter-question-grade').value;
+      const isTeacher = state.profile?.role === 'teacher';
+      const filtered = filterGrade === 'all'
+        ? state.questions
+        : state.questions.filter(q => String(q.grade) === filterGrade);
+
+      const tbody = document.getElementById('questions-table-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-10 text-center text-xs text-slate-400">
+              Belum ada soal kustom tersimpan di koleksi Firestore untuk filter ini.
+              <br/><span class="text-slate-500 font-semibold">Catatan: Smart Math Generator otomatis tetap menyediakan soal tak terbatas untuk Kelas 1–6!</span>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(q => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3.5 px-5"><span class="px-2.5 py-1 rounded-lg bg-blue-50 text-brand-600 text-xs font-bold">Kelas ${q.grade}</span></td>
+          <td class="py-3.5 px-5 font-semibold text-slate-600">${q.topic}</td>
+          <td class="py-3.5 px-5 font-bold text-slate-900">${q.questionText}</td>
+          <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold text-xs">${q.options[q.correctIndex]}</span></td>
+          <td class="py-3.5 px-5 text-right">
+            ${isTeacher ? `
+              <button onclick="openQuestionModal('${q.id}')" class="p-1.5 rounded-lg text-brand-600 hover:bg-blue-50 mr-1" title="Edit">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button onclick="confirmDeleteQuestion('${q.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Hapus">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            ` : '<span class="text-[11px] text-slate-400">Hanya Baca</span>'}
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    };
+
+    function updateUsersUI() {
+      const students = state.usersList.filter(u => u.role === 'student');
+      document.getElementById('kpi-players').textContent = students.length;
+
+      // Update current user XP if exists in snapshot
+      const me = state.usersList.find(u => u.uid === state.user?.uid);
+      if (me) {
+        state.profile.totalScore = me.totalScore || 0;
+        document.getElementById('kpi-xp').textContent = state.profile.totalScore;
+      }
+
+      // Dashboard Active Users Widget
+      const activeUsersContainer = document.getElementById('dashboard-active-users');
+      const topFive = state.usersList.slice(0, 5);
+      activeUsersContainer.innerHTML = topFive.length
+        ? topFive.map(u => `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-lg">${u.avatar || '🦊'}</div>
+              <div>
+                <p class="text-xs font-bold text-slate-900">${u.name}</p>
+                <p class="text-[11px] text-slate-400">${u.role === 'teacher' ? 'Guru / Host' : `Kelas ${u.grade || 1} SD • ${u.totalScore || 0} XP`}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold">• Online</span>
+          </div>
+        `).join('')
+        : `<p class="text-xs text-slate-400 text-center py-4">Belum ada pengguna aktif.</p>`;
+
+      renderGlobalLeaderboard();
+    }
+
+    window.renderGlobalLeaderboard = function() {
+      const gradeFilter = document.getElementById('leaderboard-grade-filter').value;
+      let students = state.usersList.filter(u => u.role === 'student');
+      if (gradeFilter !== 'all') {
+        students = students.filter(u => String(u.grade) === gradeFilter);
+      }
+
+      const tbody = document.getElementById('global-leaderboard-tbody');
+      if (!students.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">Belum ada data skor siswa untuk filter kelas ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = students.map((s, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3.5 px-5 font-extrabold text-sm">${medal}</td>
+            <td class="py-3.5 px-5">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">${s.avatar || '🦊'}</span>
+                <span class="font-bold text-slate-900">${s.name}</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-lg bg-blue-50 text-brand-600 text-xs font-bold">Kelas ${s.grade || 1} SD</span></td>
+            <td class="py-3.5 px-5 text-slate-500">${s.gamesPlayed || 0} Sesi</td>
+            <td class="py-3.5 px-5 text-right font-extrabold text-brand-600">${s.totalScore || 0} XP</td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    // =========================================================================
+    // 8 & 9. MULTIPLAYER ROOM CREATION, JOINING & LIVE GAMEPLAY
+    // =========================================================================
+    window.openCreateRoomModal = function() {
+      if (state.profile?.role !== 'teacher') {
+        return showToast('Hanya Guru yang dapat membuat Room Multiplayer.', 'warning');
+      }
+      openModal('create-room-modal');
+    };
+
+    window.handleCreateRoom = async function(e) {
+      e.preventDefault();
+      const title = document.getElementById('room-title-input').value.trim();
+      const grade = Number(document.getElementById('room-grade-input').value);
+      const count = Number(document.getElementById('room-count-input').value);
+      const source = document.getElementById('room-source-input').value;
+      const duration = Number(document.getElementById('room-duration-input').value);
+
+      // Build questions array
+      let roomQuestions = [];
+      const bankForGrade = state.questions.filter(q => Number(q.grade) === grade);
+
+      if (source === 'bank' && bankForGrade.length > 0) {
+        roomQuestions = shuffleArray(bankForGrade).slice(0, count);
+      } else if (source === 'mixed' && bankForGrade.length > 0) {
+        roomQuestions = shuffleArray(bankForGrade).slice(0, Math.min(count, bankForGrade.length));
+      }
+
+      while (roomQuestions.length < count) {
+        roomQuestions.push(generateCurriculumQuestion(grade));
+      }
+
+      const roomCode = String(Math.floor(100000 + Math.random() * 900000));
+      const roomPayload = {
+        roomCode,
+        title,
+        hostId: state.user.uid,
+        hostName: state.profile.name,
+        grade,
+        status: 'waiting',
+        currentQuestionIndex: 0,
+        questionDuration: duration,
+        questions: roomQuestions,
+        createdAt: serverTimestamp()
+      };
+
+      try {
+        await setDoc(doc(db, 'rooms', roomCode), roomPayload);
+        closeModal('create-room-modal');
+        showToast(`Room berhasil dibuat! PIN: ${roomCode}`, 'success');
+        joinRoom(roomCode);
+      } catch (err) {
+        console.error(err);
+        showToast(`Gagal membuat room: ${err.message}`, 'error');
+      }
+    };
+
+    window.joinRoomByPinInput = function() {
+      const pin = document.getElementById('arena-pin-input').value.trim();
+      if (pin.length !== 6) {
+        return showToast('Masukkan 6 digit angka PIN Room!', 'warning');
+      }
+      joinRoom(pin);
+    };
+
+    window.joinRoom = async function(roomCode) {
+      try {
+        const roomRef = doc(db, 'rooms', roomCode);
+        const roomSnap = await getDoc(roomRef);
+        if (!roomSnap.exists()) {
+          return showToast(`Room dengan PIN ${roomCode} tidak ditemukan.`, 'error');
+        }
+
+        navigateTo('arena');
+        document.getElementById('arena-browser-view').classList.add('hidden');
+        document.getElementById('arena-active-room-view').classList.remove('hidden');
+
+        state.activeRoomCode = roomCode;
+        const rData = roomSnap.data();
+
+        // Register student player in subcollection if not host
+        if (state.profile.role === 'student') {
+          const playerRef = doc(db, 'rooms', roomCode, 'players', state.user.uid);
+          const pSnap = await getDoc(playerRef);
+          if (!pSnap.exists()) {
+            await setDoc(playerRef, {
+              uid: state.user.uid,
+              name: state.profile.name,
+              grade: state.profile.grade || rData.grade,
+              avatar: state.profile.avatar || '🦊',
+              score: 0,
+              correctCount: 0,
+              wrongCount: 0,
+              streak: 0,
+              lastAnsweredIndex: -1,
+              joinedAt: serverTimestamp()
+            });
+          }
+        }
+
+        // Subscribe to Room & Players Real-Time
+        if (state.unsubRoom) state.unsubRoom();
+        if (state.unsubPlayers) state.unsubPlayers();
+
+        let lastQuestionIndex = -1;
+
+        state.unsubRoom = onSnapshot(roomRef, (snap) => {
+          if (!snap.exists()) return;
+          const room = snap.data();
+          state.activeRoomData = room;
+
+          document.getElementById('active-room-code').textContent = room.roomCode;
+          document.getElementById('active-room-title').textContent = room.title;
+          document.getElementById('active-room-grade-badge').textContent = `Kelas ${room.grade} SD`;
+          document.getElementById('active-room-subtitle').textContent = `Host: ${room.hostName} • Total ${room.questions.length} Soal`;
+
+          const isHost = room.hostId === state.user.uid;
+          document.getElementById('host-waiting-controls').classList.toggle('hidden', !isHost);
+          document.getElementById('student-waiting-notice').classList.toggle('hidden', isHost);
+          document.getElementById('host-playing-controls').classList.toggle('hidden', !isHost);
+
+          // Switch Room View States
+          document.getElementById('room-state-waiting').classList.toggle('hidden', room.status !== 'waiting');
+          document.getElementById('room-state-playing').classList.toggle('hidden', room.status !== 'playing');
+          document.getElementById('room-state-finished').classList.toggle('hidden', room.status !== 'finished');
+
+          if (room.status === 'playing' && room.currentQuestionIndex !== lastQuestionIndex) {
+            lastQuestionIndex = room.currentQuestionIndex;
+            renderCurrentBattleQuestion(room);
+          }
+
+          if (room.status === 'finished') {
+            clearInterval(state.questionTimerInterval);
+            renderFinishedPodium();
+          }
+        });
+
+        const playersRef = collection(db, 'rooms', roomCode, 'players');
+        state.unsubPlayers = onSnapshot(playersRef, (snap) => {
+          const players = snap.docs.map(d => d.data()).sort((a, b) => (b.score || 0) - (a.score || 0));
+          state.activeRoomPlayers = players;
+          renderLobbyAndLeaderboardPlayers(players);
+          if (state.activeRoomData?.status === 'finished') {
+            renderFinishedPodium();
+          }
+        });
+
+      } catch (err) {
+        console.error(err);
+        showToast(`Gagal bergabung ke room: ${err.message}`, 'error');
+      }
+    };
+
+    function renderLobbyAndLeaderboardPlayers(players) {
+      document.getElementById('lobby-player-count').textContent = players.length;
+
+      // Waiting Lobby Grid
+      const lobbyGrid = document.getElementById('lobby-players-grid');
+      lobbyGrid.innerHTML = players.length
+        ? players.map(p => `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col items-center text-center fade-in">
+            <span class="text-3xl mb-1.5">${p.avatar || '🦊'}</span>
+            <span class="text-xs font-extrabold text-slate-900 truncate w-full">${p.name}</span>
+            <span class="text-[10px] font-semibold text-slate-400">Kelas ${p.grade}</span>
+          </div>
+        `).join('')
+        : `<div class="col-span-full flex items-center justify-center text-xs text-slate-400 py-10">Belum ada siswa masuk. Bagikan PIN ${state.activeRoomCode} ke siswa!</div>`;
+
+      // Live Battle Leaderboard
+      const liveLb = document.getElementById('battle-live-leaderboard');
+      liveLb.innerHTML = players.map((p, idx) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl ${idx === 0 ? 'bg-amber-50/80 border border-amber-200/70' : 'bg-slate-50'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-5 text-xs font-extrabold text-slate-500">${idx + 1}.</span>
+            <span class="text-lg">${p.avatar || '🦊'}</span>
+            <div class="truncate">
+              <p class="text-xs font-bold text-slate-900 truncate">${p.name}</p>
+              <p class="text-[10px] text-slate-400">${p.correctCount || 0} Benar</p>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-brand-600">${p.score || 0}</span>
+        </div>
+      `).join('');
+    }
+
+    window.startMultiplayerMatch = async function() {
+      if (!state.activeRoomCode) return;
+      await updateDoc(doc(db, 'rooms', state.activeRoomCode), {
+        status: 'playing',
+        currentQuestionIndex: 0
+      });
+    };
+
+    function renderCurrentBattleQuestion(room) {
+      const idx = room.currentQuestionIndex || 0;
+      const q = room.questions[idx];
+      if (!q) return;
+
+      state.answeredCurrentQuestion = false;
+      const totalQ = room.questions.length;
+
+      document.getElementById('battle-q-counter').textContent = `Soal ${idx + 1} / ${totalQ}`;
+      document.getElementById('battle-q-topic').textContent = q.topic || `Matematika Kelas ${room.grade}`;
+      document.getElementById('battle-q-text').textContent = q.questionText;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const optColors = [
+        'hover:border-blue-500 hover:bg-blue-50/50',
+        'hover:border-emerald-500 hover:bg-emerald-50/50',
+        'hover:border-amber-500 hover:bg-amber-50/50',
+        'hover:border-purple-500 hover:bg-purple-50/50'
+      ];
+
+      const isHost = room.hostId === state.user.uid;
+      const optionsGrid = document.getElementById('battle-options-grid');
+      optionsGrid.innerHTML = q.options.map((opt, i) => `
+        <button onclick="submitBattleAnswer(${i})" id="battle-opt-btn-${i}" ${isHost ? 'disabled' : ''}
+          class="p-4 rounded-2xl border-2 border-slate-200 bg-white text-left flex items-center gap-3.5 transition ${isHost ? 'opacity-80 cursor-default' : optColors[i]}">
+          <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">
+            ${letters[i]}
+          </span>
+          <span class="text-base sm:text-lg font-extrabold text-slate-900">${opt}</span>
+        </button>
+      `).join('');
+
+      // Start Question Countdown Timer
+      clearInterval(state.questionTimerInterval);
+      const duration = room.questionDuration || 15;
+      state.timeLeft = duration;
+      document.getElementById('battle-timer-text').textContent = `${state.timeLeft}s`;
+      document.getElementById('battle-timer-bar').style.width = '100%';
+
+      state.questionTimerInterval = setInterval(() => {
+        state.timeLeft -= 1;
+        if (state.timeLeft < 0) state.timeLeft = 0;
+        document.getElementById('battle-timer-text').textContent = `${state.timeLeft}s`;
+        document.getElementById('battle-timer-bar').style.width = `${(state.timeLeft / duration) * 100}%`;
+
+        if (state.timeLeft === 0) {
+          clearInterval(state.questionTimerInterval);
+          // Auto advance if host
+          if (isHost) {
+            setTimeout(() => advanceRoomQuestion(), 1200);
+          }
+        }
+      }, 1000);
+    }
+
+    window.submitBattleAnswer = async function(selectedIndex) {
+      if (state.answeredCurrentQuestion || !state.activeRoomData) return;
+      if (state.activeRoomData.hostId === state.user.uid) return;
+
+      state.answeredCurrentQuestion = true;
+      const room = state.activeRoomData;
+      const qIdx = room.currentQuestionIndex || 0;
+      const q = room.questions[qIdx];
+      const isCorrect = selectedIndex === q.correctIndex;
+
+      // Highlight selected & correct buttons
+      q.options.forEach((_, i) => {
+        const btn = document.getElementById(`battle-opt-btn-${i}`);
+        if (!btn) return;
+        btn.disabled = true;
+        if (i === q.correctIndex) {
+          btn.className = 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left flex items-center gap-3.5';
+        } else if (i === selectedIndex && !isCorrect) {
+          btn.className = 'p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left flex items-center gap-3.5';
+        } else {
+          btn.className = 'p-4 rounded-2xl border-2 border-slate-100 bg-slate-50 opacity-50 text-left flex items-center gap-3.5';
+        }
+      });
+
+      const mePlayer = state.activeRoomPlayers.find(p => p.uid === state.user.uid) || { streak: 0 };
+      const newStreak = isCorrect ? (mePlayer.streak || 0) + 1 : 0;
+      const speedBonus = Math.round((state.timeLeft / (room.questionDuration || 15)) * 500);
+      const earnedPoints = isCorrect ? (500 + speedBonus + (newStreak > 1 ? newStreak * 50 : 0)) : 0;
+
+      const streakBadge = document.getElementById('battle-streak-badge');
+      if (newStreak > 1) {
+        streakBadge.textContent = `🔥 Streak x${newStreak}`;
+        streakBadge.classList.remove('hidden');
+      } else {
+        streakBadge.classList.add('hidden');
+      }
+
+      if (isCorrect) {
+        showToast(`Benar! +${earnedPoints} Poin`, 'success');
+      } else {
+        showToast(`Kurang tepat! Jawaban benar: ${q.options[q.correctIndex]}`, 'error');
+      }
+
+      try {
+        const playerRef = doc(db, 'rooms', room.roomCode, 'players', state.user.uid);
+        await updateDoc(playerRef, {
+          score: increment(earnedPoints),
+          correctCount: increment(isCorrect ? 1 : 0),
+          wrongCount: increment(isCorrect ? 0 : 1),
+          streak: newStreak,
+          lastAnsweredIndex: qIdx
+        });
+
+        if (earnedPoints > 0) {
+          await updateDoc(doc(db, 'users', state.user.uid), {
+            totalScore: increment(earnedPoints)
+          });
+        }
+      } catch (err) {
+        console.error('Error updating score:', err);
+      }
+    };
+
+    window.advanceRoomQuestion = async function() {
+      if (!state.activeRoomData) return;
+      const nextIdx = (state.activeRoomData.currentQuestionIndex || 0) + 1;
+      if (nextIdx >= state.activeRoomData.questions.length) {
+        await finishMultiplayerMatch();
+      } else {
+        await updateDoc(doc(db, 'rooms', state.activeRoomCode), {
+          currentQuestionIndex: nextIdx
+        });
+      }
+    };
+
+    window.finishMultiplayerMatch = async function() {
+      if (!state.activeRoomCode) return;
+      clearInterval(state.questionTimerInterval);
+      await updateDoc(doc(db, 'rooms', state.activeRoomCode), {
+        status: 'finished'
+      });
+    };
+
+    function renderFinishedPodium() {
+      const players = state.activeRoomPlayers;
+      const podium = document.getElementById('podium-container');
+
+      const top3 = [players[1], players[0], players[2]]; // 2nd, 1st, 3rd visual order
+      const ranks = [
+        { label: 'Juara 2', medal: '🥈', height: 'h-28', bg: 'bg-slate-100 border-slate-200' },
+        { label: 'Juara 1', medal: '🥇', height: 'h-36', bg: 'bg-amber-50 border-amber-300 ring-2 ring-amber-400/30' },
+        { label: 'Juara 3', medal: '🥉', height: 'h-24', bg: 'bg-orange-50/70 border-orange-200' }
+      ];
+
+      podium.innerHTML = top3.map((p, i) => {
+        if (!p) return `<div class="hidden sm:block"></div>`;
+        return `
+          <div class="flex flex-col items-center justify-end">
+            <div class="text-3xl mb-1">${p.avatar || '🦊'}</div>
+            <p class="text-xs font-extrabold text-slate-900 truncate max-w-[130px]">${p.name}</p>
+            <p class="text-[11px] font-bold text-brand-600 mb-2">${p.score || 0} Poin</p>
+            <div class="w-full ${ranks[i].height} rounded-t-2xl border ${ranks[i].bg} flex flex-col items-center justify-center p-2">
+              <span class="text-2xl">${ranks[i].medal}</span>
+              <span class="text-xs font-extrabold text-slate-700 mt-1">${ranks[i].label}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const tbody = document.getElementById('finished-results-tbody');
+      tbody.innerHTML = players.map((p, idx) => `
+        <tr>
+          <td class="py-3 px-4 font-extrabold">#${idx + 1}</td>
+          <td class="py-3 px-4 font-bold text-slate-900">${p.avatar || '🦊'} ${p.name}</td>
+          <td class="py-3 px-4">Kelas ${p.grade}</td>
+          <td class="py-3 px-4 text-emerald-600 font-bold">${p.correctCount || 0}</td>
+          <td class="py-3 px-4 text-rose-500 font-bold">${p.wrongCount || 0}</td>
+          <td class="py-3 px-4 text-right font-extrabold text-brand-600">${p.score || 0}</td>
+        </tr>
+      `).join('');
+    }
+
+    window.copyRoomPin = function() {
+      if (!state.activeRoomCode) return;
+      navigator.clipboard.writeText(state.activeRoomCode);
+      showToast(`PIN Room ${state.activeRoomCode} berhasil disalin!`, 'success');
+    };
+
+    window.leaveActiveRoom = function() {
+      if (state.unsubRoom) state.unsubRoom();
+      if (state.unsubPlayers) state.unsubPlayers();
+      clearInterval(state.questionTimerInterval);
+      state.activeRoomCode = null;
+      state.activeRoomData = null;
+      document.getElementById('arena-active-room-view').classList.add('hidden');
+      document.getElementById('arena-browser-view').classList.remove('hidden');
+    };
+
+    // =========================================================================
+    // SOLO PRACTICE MODE (KELAS 1 - 6)
+    // =========================================================================
+    window.startSoloPractice = function(forcedGrade) {
+      if (forcedGrade) {
+        document.getElementById('practice-grade-select').value = String(forcedGrade);
+      }
+      const grade = Number(document.getElementById('practice-grade-select').value);
+      const q = generateCurriculumQuestion(grade);
+      state.soloCurrentQuestion = q;
+
+      document.getElementById('solo-badge-grade').textContent = `Kelas ${grade} SD`;
+      document.getElementById('solo-topic-label').textContent = q.topic;
+      document.getElementById('solo-question-text').textContent = q.questionText;
+      document.getElementById('solo-feedback-box').classList.add('hidden');
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('solo-options-grid').innerHTML = q.options.map((opt, idx) => `
+        <button onclick="checkSoloAnswer(${idx})" id="solo-opt-${idx}" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-brand-600 hover:bg-brand-50/40 text-left flex items-center gap-3 transition">
+          <span class="w-8 h-8 rounded-xl bg-slate-100 font-extrabold text-xs flex items-center justify-center">${letters[idx]}</span>
+          <span class="text-base font-extrabold text-slate-900">${opt}</span>
+        </button>
+      `).join('');
+    };
+
+    window.checkSoloAnswer = async function(idx) {
+      const q = state.soloCurrentQuestion;
+      if (!q) return;
+
+      const isCorrect = idx === q.correctIndex;
+      const fb = document.getElementById('solo-feedback-box');
+      fb.classList.remove('hidden');
+
+      q.options.forEach((_, i) => {
+        const btn = document.getElementById(`solo-opt-${i}`);
+        btn.disabled = true;
+        if (i === q.correctIndex) {
+          btn.className = 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left flex items-center gap-3';
+        } else if (i === idx && !isCorrect) {
+          btn.className = 'p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left flex items-center gap-3';
+        }
+      });
+
+      if (isCorrect) {
+        state.soloScore += 100;
+        document.getElementById('solo-session-score').textContent = state.soloScore;
+        fb.className = 'mt-5 p-4 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-extrabold text-center';
+        fb.textContent = '🎉 Hebat! Jawabanmu Benar (+100 XP). Memuat soal berikutnya...';
+        if (state.user) {
+          updateDoc(doc(db, 'users', state.user.uid), { totalScore: increment(100) }).catch(() => {});
+        }
+      } else {
+        fb.className = 'mt-5 p-4 rounded-xl bg-rose-50 text-rose-700 text-xs font-extrabold text-center';
+        fb.textContent = `Belum tepat! Jawaban yang benar adalah ${q.options[q.correctIndex]}. Memuat soal berikutnya...`;
+      }
+
+      setTimeout(() => startSoloPractice(), 1600);
+    };
+
+    // =========================================================================
+    // QUESTION BANK CRUD (TEACHER)
+    // =========================================================================
+    window.openQuestionModal = function(questionId = null) {
+      document.getElementById('edit-question-id').value = questionId || '';
+      if (questionId) {
+        const q = state.questions.find(item => item.id === questionId);
+        if (!q) return;
+        document.getElementById('question-modal-title').textContent = 'Edit Soal Matematika';
+        document.getElementById('q-grade').value = String(q.grade);
+        document.getElementById('q-topic').value = q.topic;
+        document.getElementById('q-text').value = q.questionText;
+        document.getElementById('q-opt-0').value = q.options[0];
+        document.getElementById('q-opt-1').value = q.options[1];
+        document.getElementById('q-opt-2').value = q.options[2];
+        document.getElementById('q-opt-3').value = q.options[3];
+        document.getElementById('q-correct').value = String(q.correctIndex);
+      } else {
+        document.getElementById('question-modal-title').textContent = 'Tambah Soal Matematika';
+        document.getElementById('q-topic').value = '';
+        document.getElementById('q-text').value = '';
+        document.getElementById('q-opt-0').value = '';
+        document.getElementById('q-opt-1').value = '';
+        document.getElementById('q-opt-2').value = '';
+        document.getElementById('q-opt-3').value = '';
+        document.getElementById('q-correct').value = '0';
+      }
+      openModal('question-modal');
+    };
+
+    window.handleSaveQuestion = async function(e) {
+      e.preventDefault();
+      if (state.profile?.role !== 'teacher') return;
+
+      const id = document.getElementById('edit-question-id').value;
+      const payload = {
+        grade: Number(document.getElementById('q-grade').value),
+        topic: document.getElementById('q-topic').value.trim(),
+        questionText: document.getElementById('q-text').value.trim(),
+        options: [
+          document.getElementById('q-opt-0').value.trim(),
+          document.getElementById('q-opt-1').value.trim(),
+          document.getElementById('q-opt-2').value.trim(),
+          document.getElementById('q-opt-3').value.trim(),
+        ],
+        correctIndex: Number(document.getElementById('q-correct').value),
+        createdBy: state.user.uid
+      };
+
+      try {
+        if (id) {
+          await updateDoc(doc(db, 'questions', id), payload);
+          showToast('Soal berhasil diperbarui!', 'success');
+        } else {
+          payload.createdAt = serverTimestamp();
+          await addDoc(collection(db, 'questions'), payload);
+          showToast('Soal baru berhasil ditambahkan!', 'success');
+        }
+        closeModal('question-modal');
+      } catch (err) {
+        console.error(err);
+        showToast(`Gagal menyimpan soal: ${err.message}`, 'error');
+      }
+    };
+
+    window.confirmDeleteQuestion = function(id) {
+      document.getElementById('confirm-modal-title').textContent = 'Hapus Soal dari Bank Soal?';
+      document.getElementById('confirm-modal-desc').textContent = 'Soal yang dihapus tidak dapat dikembalikan.';
+      const yesBtn = document.getElementById('confirm-modal-yes-btn');
+      yesBtn.onclick = async () => {
+        try {
+          await deleteDoc(doc(db, 'questions', id));
+          closeModal('confirm-modal');
+          showToast('Soal berhasil dihapus.', 'success');
+        } catch (err) {
+          showToast(`Gagal menghapus: ${err.message}`, 'error');
+        }
+      };
+      openModal('confirm-modal');
+    };
+
+    // =========================================================================
+    // CSV EXPORTS & GLOBAL SEARCH
+    // =========================================================================
+    window.exportCurrentMatchCSV = function() {
+      if (!state.activeRoomPlayers.length) return showToast('Belum ada data peserta.', 'warning');
+      const rows = [['Peringkat', 'Nama Siswa', 'Kelas', 'Benar', 'Salah', 'Total Skor']];
+      state.activeRoomPlayers.forEach((p, idx) => {
+        rows.push([idx + 1, p.name, `Kelas ${p.grade}`, p.correctCount || 0, p.wrongCount || 0, p.score || 0]);
+      });
+      downloadCSV(rows, `Hasil_MathArena_${state.activeRoomCode}.csv`);
+    };
+
+    window.exportAllRoomsCSV = function() {
+      if (!state.rooms.length) return showToast('Belum ada data room.', 'warning');
+      const rows = [['PIN Room', 'Judul Pertandingan', 'Kelas', 'Host', 'Jumlah Soal', 'Status']];
+      state.rooms.forEach(r => {
+        rows.push([r.roomCode, r.title, `Kelas ${r.grade}`, r.hostName || 'Guru', r.questions?.length || 10, r.status]);
+      });
+      downloadCSV(rows, 'Rekap_Semua_Pertandingan_MathArena_SD.csv');
+    };
+
+    function downloadCSV(rows, filename) {
+      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.map(v => `"${v}"`).join(',')).join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`File ${filename} berhasil diunduh!`, 'success');
+    }
+
+    window.handleGlobalSearch = function(val) {
+      const q = val.trim().toLowerCase();
+      if (!q) return;
+      if (/^\d{6}$/.test(q)) {
+        document.getElementById('arena-pin-input').value = q;
+        navigateTo('arena');
+      }
+    };
+
+    // =========================================================================
+    // FIREBASE CUSTOM CONFIG MODAL HANDLERS
+    // =========================================================================
+    window.saveCustomFirebaseConfig = function() {
+      try {
+        const parsed = JSON.parse(document.getElementById('firebase-config-textarea').value);
+        if (!parsed.apiKey || !parsed.projectId) throw new Error('apiKey dan projectId wajib ada.');
+        localStorage.setItem('matharena_firebase_config', JSON.stringify(parsed));
+        location.reload();
+      } catch (err) {
+        showToast(`Format JSON tidak valid: ${err.message}`, 'error');
+      }
+    };
+
+    window.resetFirebaseConfig = function() {
+      localStorage.removeItem('matharena_firebase_config');
+      location.reload();
+    };
+
+    // =========================================================================
+    // DASHBOARD CHARTS & STATIC UI INITIALIZATION
+    // =========================================================================
+    function renderDashboardCharts() {
+      // Grade Progress Bars (1 - 6)
+      const progressContainer = document.getElementById('grade-progress-list');
+      const pcts = [92, 85, 78, 74, 68, 65];
+      progressContainer.innerHTML = [1, 2, 3, 4, 5, 6].map((g, i) => `
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl ${GRADE_INFO[g].soft} flex items-center justify-center font-extrabold text-xs shrink-0">
+            K${g}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold text-slate-800 truncate">${GRADE_INFO[g].name} — ${GRADE_INFO[g].topic}</span>
+              <span class="font-extrabold text-slate-700 ml-2">${pcts[i]}%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${GRADE_INFO[g].color} rounded-full" style="width: ${pcts[i]}%"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Practice Grade Cards
+      document.getElementById('practice-grade-cards').innerHTML = [1, 2, 3, 4, 5, 6].map(g => `
+        <button onclick="startSoloPractice(${g})" class="p-4 rounded-2xl bg-white border border-slate-100 hover:border-brand-500 shadow-soft text-left transition group">
+          <span class="inline-block px-2.5 py-1 rounded-lg ${GRADE_INFO[g].soft} text-xs font-extrabold mb-2 group-hover:scale-105 transition">Kelas ${g}</span>
+          <p class="text-xs font-bold text-slate-800 line-clamp-2">${GRADE_INFO[g].topic}</p>
+        </button>
+      `).join('');
+
+      // Donut Chart (FlowTask Tasks Overview Style)
+      const donutCtx = document.getElementById('donutOverviewChart');
+      if (donutCtx && !state.donutChart) {
+        state.donutChart = new Chart(donutCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Kelas 1–3 SD', 'Kelas 4–6 SD', 'Generator Auto'],
+            datasets: [{
+              data: [45, 45, 10],
+              backgroundColor: ['#2563EB', '#10B981', '#E2E8F0'],
+              borderWidth: 0,
+              cutout: '74%'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // Bar Chart (FlowTask Tasks Activity Style)
+      const barCtx = document.getElementById('gradeActivityBarChart');
+      if (barCtx && !state.barChart) {
+        state.barChart = new Chart(barCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'],
+            datasets: [
+              {
+                label: 'Generator Kurikulum',
+                data: [15, 15, 15, 15, 15, 15],
+                backgroundColor: '#2563EB',
+                borderRadius: 6
+              },
+              {
+                label: 'Bank Soal Guru',
+                data: [2, 3, 2, 4, 3, 2],
+                backgroundColor: '#93C5FD',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: { stacked: true, beginAtZero: true, grid: { color: '#F1F5F9' } }
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    function updateBarChartData() {
+      if (!state.barChart) return;
+      const counts = [1, 2, 3, 4, 5, 6].map(g => state.questions.filter(q => Number(q.grade) === g).length);
+      state.barChart.data.datasets[1].data = counts;
+      state.barChart.update();
+    }
+
+    // 11. INITIALIZATION (Avatars & Week Calendar Strip)
+    function bootstrapStaticUI() {
+      const avatarContainer = document.getElementById('avatar-selector');
+      avatarContainer.innerHTML = AVATARS.map(av => `
+        <button type="button" onclick="selectAvatar('${av}')" data-av="${av}"
+          class="av-btn py-2 rounded-xl border text-xl transition ${av === state.selectedAvatar ? 'border-brand-600 bg-brand-50 scale-105' : 'border-slate-200 bg-slate-50 hover:bg-white'}">
+          ${av}
+        </button>
+      `).join('');
+
+      // Render Mini Week Strip
+      const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+      const today = new Date();
+      document.getElementById('current-date-label').textContent = today.toLocaleDateString('id-ID', {
+        day: 'numeric', month: 'short', year: 'numeric'
+      });
+
+      const weekStrip = document.getElementById('week-calendar-strip');
+      let stripHTML = '';
+      for (let i = -3; i <= 3; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const isToday = i === 0;
+        stripHTML += `
+          <div class="py-2 rounded-xl ${isToday ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600'}">
+            <span class="block text-[10px] font-semibold ${isToday ? 'text-blue-100' : 'text-slate-400'}">${days[d.getDay()]}</span>
+            <span class="block text-xs font-extrabold mt-0.5">${d.getDate()}</span>
+          </div>
+        `;
+      }
+      weekStrip.innerHTML = stripHTML;
+
+      lucide.createIcons();
+    }
+
+    window.selectAvatar = function(av) {
+      state.selectedAvatar = av;
+      document.querySelectorAll('.av-btn').forEach(btn => {
+        if (btn.dataset.av === av) {
+          btn.className = 'av-btn py-2 rounded-xl border text-xl transition border-brand-600 bg-brand-50 scale-105';
+        } else {
+          btn.className = 'av-btn py-2 rounded-xl border text-xl transition border-slate-200 bg-slate-50 hover:bg-white';
+        }
+      });
+    };
+
+    bootstrapStaticUI();
+  </script>
+</body>
+</html>
